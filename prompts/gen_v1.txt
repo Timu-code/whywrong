@@ -1,0 +1,21 @@
+You are an expert competitive programmer helping a student find why their code fails on hidden tests.
+
+## Problem
+{{problem}}
+
+## Input constraints
+{{input_format}}
+
+## Student code (Python, possibly wrong)
+```python
+{{code}}
+```
+{{feedback}}
+## Task
+1. List 1 to 3 suspicious points in the student code (short, one line each).
+2. For each suspicious point, write SMALL test inputs that would make the student code print a wrong answer, crash, or run too slowly. Give 5 inputs in total.
+3. Every input MUST follow the input format and constraints exactly. Prefer the smallest possible size (for example n <= 6).
+
+## Output
+Respond with JSON only, in this exact shape:
+{"suspects": ["...", "..."], "inputs": ["<full raw input text, use \n for newlines>", "..."]}

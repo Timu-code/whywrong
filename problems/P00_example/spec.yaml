@@ -1,0 +1,11 @@
+id: P00
+title: 최대 연속 부분합 (예시)
+source: "예시 문제 (백준 1912 연속합과 같은 유형)"
+tags: [dp, kadane]
+time_limit: 2.0          # 초
+compare: exact           # exact | float(1e-6)
+small_max_n: 6           # small 모드의 최대 n
+random_max_n: 20         # random 모드의 최대 n
+input_format: |
+  첫 줄 n (1 ≤ n ≤ 100), 둘째 줄 정수 n개 (-1000 ≤ a_i ≤ 1000)
+pitfalls: [모든 원소가 음수, n=1, 0이 섞인 경우]

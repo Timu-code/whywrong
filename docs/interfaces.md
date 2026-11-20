@@ -1,0 +1,122 @@
+# 인터페이스 (고정)
+
+> 이 문서의 형식은 리더가 정하고, 바꿀 때는 조원에게 알린다. 바꾸면 이미 돌린 실험 결과와 비교가 깨진다.
+
+## 1. 문제 패키지
+
+```
+problems/<ID>_<영문이름>/
+├─ problem.md      # 문제 요약(원문 복사 금지), 입출력 형식, 제약, 예제
+├─ spec.yaml       # 메타데이터 (아래)
+├─ solution.py     # 정답 (저지에서 맞은 코드)
+├─ brute.py        # 단순한 정답 (small 입력 전용)
+├─ gen.py          # 입력 생성기
+├─ validate.py     # 입력 검증기
+└─ bugs/
+   ├─ real_01.py   # 실제 오답
+   ├─ mut_0001.py  # 변이 버그 (tools/mutate.py가 생성)
+   ├─ _unkilled/   # 어떤 방법으로도 안 잡힌 변이 (평가 제외)
+   └─ labels.csv
+```
+
+### spec.yaml
+```yaml
+id: P01
+title: 문제 제목
+source: "백준 0000 (변형)"
+tags: [two_pointer, sorting]
+time_limit: 2.0            # 초. 제출 코드에 적용, 정답 코드 기준 넉넉하게
+compare: exact             # exact | float(1e-6)
+small_max_n: 6             # gen.py --mode small 에 넘기는 max_n
+random_max_n: 20           # gen.py --mode random 에 넘기는 max_n
+input_format: |
+  첫 줄 n (1 ≤ n ≤ 100000) …
+pitfalls: [n=1, 모두 같은 값]   # 흔히 틀리는 포인트 (채점 참고)
+solution_inprocess: true   # 정답 코드를 같은 프로세스에서 실행(빠름). 깊은 재귀가 필요하면 false
+```
+
+### gen.py
+- `python gen.py --seed <정수> --mode random|small|max --max_n <정수>` → 입력 한 개를 표준 출력으로.
+- **같은 인자면 항상 같은 출력.** `random.Random(seed)` 인스턴스만 쓴다(전역 `random.seed` 대신).
+- `random`: 제약 안 무작위(n은 1~max_n) / `small`: 작은 n, 작은 값 범위(같은 값·특수한 경우가 자주 나오게) / `max`: 최대 크기·극단값 (max_n 무시).
+- 그래프·격자 문제는 항상 제약을 지키는 입력을 만든다(연결성, 시작점 등).
+- 같은 프로세스에서 실행되므로 `sys.exit()`·전역 상태 변경을 하지 않는다.
+
+### validate.py
+- 입력을 표준 입력으로 받아 유효하면 종료 코드 0, 아니면 이유를 표준 오류에 쓰고 종료 코드 1.
+- 줄 수, 정수 여부, 개수, 모든 범위를 검사한다.
+
+### solution.py / brute.py / 제출 코드
+- 표준 입력 → 표준 출력. **표준 라이브러리만** 사용(제출 코드는 `python -I -S`로 실행).
+- `solution.py`와 `brute.py`는 `solution_inprocess: true`이면 같은 프로세스에서 실행되므로, `threading.stack_size`나 `os._exit` 같은 프로세스 수준 조작을 하지 않는다.
+
+### bugs/labels.csv
+```
+file,source,bug_type,operator,line,note,fail_rate
+real_01.py,real,INIT,,7,최댓값을 0으로 초기화해 모든 원소가 음수일 때 0을 출력함,
+mut_0001.py,mut,BOUND,cmp_boundary,12,"< → <=",0.034
+```
+- `source`: `real` | `mut`
+- `bug_type`: 아래 원인 유형 코드
+- `operator`: 변이 연산자 이름(변이 버그만)
+- `note`: 틀린 이유 한두 문장(실제 오답은 필수, 실험 ④ 채점 기준)
+- `fail_rate`: 무작위 입력 1,000개 중 실패 비율(tools/mutate.py가 채움). 쉬움 > 0.1, 보통 0.01~0.1, 어려움 < 0.01
+
+## 2. 원인 유형 코드
+
+| 코드 | 유형 | 예 |
+|---|---|---|
+| `BOUND` | 경계/off-by-one | `range(n-1)`, `<` ↔ `<=` |
+| `INIT` | 초기화 오류 | 최솟값을 0으로 초기화 |
+| `CASE` | 특수 경우 누락 | n=1, 모두 같은 값, 빈 입력, 음수 |
+| `LOGIC` | 조건·연산 오류 | 비교 방향, 잘못된 갱신식 |
+| `TLE` | 시간 복잡도 | 이중 루프, 메모이제이션 누락 |
+| `RTE` | 런타임 에러 | 인덱스 범위, 재귀 깊이, 0으로 나누기 |
+| `IO` | 입출력 형식 | 출력 형식, 공백·줄바꿈 |
+
+## 3. 코드 인터페이스
+
+```python
+# src/runner.py
+run(code_path, input_str, time_limit) -> Result(status, stdout, stderr, elapsed)   # status: OK | TLE | RE
+same_output(expected, actual, compare="exact") -> bool
+
+# src/problem.py
+load_problem("P00") -> Problem        # .id .title .summary .time_limit .compare .solution .bugs_dir …
+list_problems() -> [(id, title), ...]
+gen_input(problem, seed, mode, max_n=None) -> str
+validate_input(problem, input_str) -> (bool, reason)
+
+# 방법 (src/gen_basic.py, src/gen_llm.py)
+generate(problem, budget, seed) -> Iterator[str]   # 입력 후보를 하나씩. budget개를 넘지 않음
+
+# src/pipeline.py
+find_counterexample(problem, bug_path, method, budget=200, seed=0, model=None,
+                    time_budget=60.0, on_progress=None) -> dict   # 아래 결과 한 줄과 같은 키
+explain(problem_id, code_text, method, model, on_progress=None) -> dict   # 단계 4 (웹용)
+```
+
+## 4. 결과 jsonl (한 줄 = 버그 1개 × 방법 1개 × 시드 1개)
+
+```json
+{"problem":"P01","bug":"mut_0007.py","method":"hybrid","model":"qwen2.5-coder:3b","seed":0,
+ "found":true,"first_hit_exec":14,"execs":14,"invalid":3,"elapsed":21.4,
+ "cex_input":"…","expected":"…","actual":"…",
+ "cex_size_raw":37,"cex_size_min":3,"fail_status":"WA","diag_type":"BOUND",
+ "llm_calls":2,"parse_fail":0,"difficulty":"hard","bug_type":"BOUND","git_tag":"exp-main","pc":"B-laptop"}
+```
+- `fail_status`: `WA` | `TLE` | `RE` (못 찾으면 null)
+- `cex_size_raw`/`cex_size_min`: 입력 토큰 수 (최소화 전/후)
+- `difficulty`, `bug_type`, `git_tag`, `pc`: `eval/run_eval.py`가 채운다
+
+## 5. LLM 호출 로그 (`logs/llm_calls.jsonl`, 커밋하지 않음)
+시각, 모델, 프롬프트 버전, 프롬프트 원문, 응답 원문, 소요 시간, 파싱 성공 여부.
+
+## 6. 웹 API (단계 4)
+| 메서드·주소 | 내용 |
+|---|---|
+| `GET /api/problems` | 문제 목록 |
+| `POST /api/submit` | `{problem_id, code, method, model}` → `{job_id}` |
+| `GET /api/jobs/<id>` | `{status, done, total}` 또는 `{status: "done", result: {...}}` |
+| `POST /api/study/start`, `POST /api/study/answer` | 사용자 실험 과제 시작·제출 시각 기록 |
+| `GET /study/export` | 사용자 실험 기록 csv |

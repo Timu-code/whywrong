@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+instance/
+results/raw/*.jsonl
+!results/raw/smoke.jsonl
+.vscode/
+.idea/
+*.log

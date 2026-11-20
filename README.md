@@ -1,0 +1,117 @@
+# whywrong
+
+알고리즘 문제의 오답 코드에 대해 **실행으로 검증된 최소 반례**와 **틀린 이유**를 찾아 주는 도구. 입력 후보는 무작위·경계값 생성과 로컬 LLM(Ollama, CPU 실행)으로 만든다.
+
+## 개요
+
+오답 코드를 정답 코드와 같은 입력으로 실행해 출력이 달라지는 입력(반례)을 찾는다. LLM이 만든 입력도 반드시 입력 검증기와 실제 실행을 통과해야 반례로 인정하므로, LLM이 잘못된 입력을 내도 결과에 섞이지 않는다.
+
+| 단계 | 내용 |
+|---|---|
+| 후보 생성 | 무작위(`random`), 경계값(`edge`), LLM 표적 입력(`llm`), 결합(`hybrid`) |
+| 입력 검증 | 문제별 `validate.py`로 제약 위반 입력 제거 |
+| 차분 실행 | 오답 코드 vs 정답 코드. 출력 다름(WA), 시간 초과(TLE), 런타임 에러(RE)를 반례로 판정 |
+| 최소화 | 여전히 실패하는 가장 작은 입력을 탐색 |
+| 원인 진단 | 실패 유형·반례 특징 규칙 + LLM 설명 |
+
+진행 상황: 무작위·경계값 방법, 입력 검증, 차분 실행, LLM 클라이언트 완료. `llm`·`hybrid` 방법, 최소화, 원인 진단, 웹은 개발 중.
+
+**방법 비교**
+
+| 이름 | 입력 후보 |
+|---|---|
+| `random` | 문제 제약 안의 무작위 입력 |
+| `edge` | 작은 n·작은 값 범위(특수한 경우가 자주 나옴) 3 : 최대 크기·극단값 1 |
+| `llm` | LLM이 코드의 의심 지점을 짚고 그 지점을 드러낼 작은 입력을 제안 (예정) |
+| `hybrid` | `llm` 후보를 먼저 쓰고 남은 예산은 `edge` → `random` (예정) |
+
+모든 방법은 같은 실행 예산(기본 200회 또는 60초)으로 비교한다.
+
+## 설치
+
+Python 3.12가 필요하다(3.12.7에서 개발). GPU는 필요 없다.
+
+```
+git clone https://github.com/Timu-code/whywrong.git
+cd whywrong
+
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+설치 확인:
+```
+.venv\Scripts\python -m pytest -q
+```
+
+LLM 방법에는 [Ollama](https://ollama.com)와 모델이 필요하다.
+```
+ollama pull qwen2.5-coder:1.5b
+ollama pull qwen2.5-coder:3b
+ollama pull qwen2.5-coder:7b
+```
+
+## 사용법
+
+```
+# 반례 찾기
+python -m src.pipeline --problem P00 --code problems/P00_example/bugs/real_01.py --method random
+python -m src.pipeline --problem P00 --code problems/P00_example/bugs/real_02.py --method edge --budget 100 --seed 1
+
+# 문제 패키지 점검 (정답·브루트포스 일치, 생성기 출력 검증, 결정성, 시간, 라벨)
+python tools/check_problem.py --all
+
+# 로컬 LLM 속도·형식 준수 측정
+python tools/bench_llm.py --models qwen2.5-coder:1.5b qwen2.5-coder:3b --runs 3
+```
+
+출력 예:
+```
+문제 P00 / 코드 real_01.py / 방법 random / 시드 0
+실행 3회, 무효 입력 0개, 0.199초
+반례 발견 (WA) - 3번째 실행
+----- 입력 -----
+2
+-813 -827
+----- 기대 출력 -----
+-813
+----- 실제 출력 -----
+0
+```
+
+**실행 방식:** 제출 코드는 별도 프로세스에서 시간 제한을 두고 실행한다(기본 인터프리터 `-I -S`). 정답 코드·생성기·검증기는 신뢰할 수 있는 코드라 속도를 위해 같은 프로세스에서 실행한다. 시간 초과는 CPU 부하로 인한 오판정을 막기 위해 제한을 3배로 늘려 한 번 더 확인한 뒤에만 반례로 인정한다.
+
+LLM 호출은 모두 `logs/llm_calls.jsonl`에 기록된다(프롬프트, 응답 원문, 소요 시간, 파싱 성공 여부).
+
+## 문제 패키지
+
+`problems/<ID>_<이름>/`에 문제 하나가 들어 있다. 형식은 [docs/interfaces.md](docs/interfaces.md) 참고.
+
+| 파일 | 내용 |
+|---|---|
+| `problem.md` | 문제 요약, 입출력 형식, 제약, 예제 |
+| `spec.yaml` | 시간 제한, 비교 방식, 생성기 크기, 흔히 틀리는 포인트 |
+| `solution.py` / `brute.py` | 정답 / 작은 입력용 단순 풀이 |
+| `gen.py` | 입력 생성기 (`--seed --mode random\|small\|max --max_n`, 같은 인자면 같은 출력) |
+| `validate.py` | 입력 검증기 (유효하면 종료 코드 0) |
+| `bugs/` | 오답 코드(`real_*`: 실제 오답, `mut_*`: 변이 버그)와 `labels.csv`(버그 유형, 틀린 이유) |
+
+| 문제 | 유형 | 버그 |
+|---|---|---|
+| P00 최대 연속 부분합 (예시) | DP | `real_01` 최댓값 0 초기화, `real_02` 첫 원소 누락 |
+
+## 구성
+
+| 파일 | 역할 |
+|---|---|
+| `src/runner.py` | 코드 실행(OK/TLE/RE), 출력 비교, 정답 출력 캐시 |
+| `src/problem.py` | 문제 패키지 로더, 입력 생성·검증 |
+| `src/gen_basic.py` | `random`, `edge` 방법 |
+| `src/llm.py` | Ollama 클라이언트(JSON 모드), 프롬프트 템플릿, 호출 로그 |
+| `src/pipeline.py` | `find_counterexample()`, CLI |
+| `prompts/` | LLM 프롬프트 (버전별 파일) |
+| `tools/check_problem.py` | 문제 패키지 점검 |
+| `tools/bench_llm.py` | 로컬 LLM 속도·형식 준수 측정 |
+| `docs/interfaces.md` | 문제 패키지·결과 기록·API 형식 |
+| `docs/hw_bench.md` | PC별 실행·LLM 속도 측정 결과 |
+| `tests/` | 실행기·로더·생성 방법·파이프라인·LLM 클라이언트 테스트 |
