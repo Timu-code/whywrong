@@ -1,3 +1,4 @@
 file,source,bug_type,operator,line,note,fail_rate
 repro_01.py,repro,INIT,,7,최댓값을 0으로 초기화해 모든 원소가 음수일 때 0을 출력함,
 repro_02.py,repro,BOUND,,8,반복문이 1부터 시작해 첫 원소를 포함한 부분합을 고려하지 않음(n=1이면 -10^9 출력),
+repro_03.py,repro,LOGIC,,7,연속 조건을 무시하고 양수를 모두 더해 사이에 음수가 낀 경우를 과대 계산함,

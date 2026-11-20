@@ -1,3 +1,4 @@
 file,source,bug_type,operator,line,note,fail_rate
 repro_01.py,repro,RTE,,7,이분 탐색 시작을 0으로 잡아 답이 작을 때 mid=0이 되어 0으로 나누기 오류,
 repro_02.py,repro,BOUND,,7,탐색 상한을 가장 짧은 랜선 길이로 잡아 그보다 긴 답을 찾지 못함,
+repro_03.py,repro,TLE,,7,이분 탐색 없이 최대 길이부터 1씩 줄이는 선형 탐색이라 길이가 2^31 근처면 시간 초과,

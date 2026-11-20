@@ -13,7 +13,6 @@ problems/<ID>_<영문이름>/
 ├─ gen.py          # 입력 생성기
 ├─ validate.py     # 입력 검증기
 └─ bugs/
-   ├─ real_01.py   # 실제 오답 (팀원·지인이 실제로 제출해 틀린 코드)
    ├─ repro_01.py  # 흔한 실수를 재현한 코드
    ├─ mut_0001.py  # 변이 버그 (tools/mutate.py가 생성)
    ├─ _unkilled/   # 어떤 방법으로도 안 잡힌 변이 (평가 제외)
@@ -55,13 +54,12 @@ solution_inprocess: true   # 정답 코드를 같은 프로세스에서 실행(�
 ```
 file,source,bug_type,operator,line,note,fail_rate
 repro_01.py,repro,INIT,,7,최댓값을 0으로 초기화해 모든 원소가 음수일 때 0을 출력함,
-real_01.py,real,BOUND,,9,반복 범위를 n-1까지로 잡아 마지막 원소를 빠뜨림 (제출자 설명),
 mut_0001.py,mut,BOUND,cmp_boundary,12,"< → <=",0.034
 ```
-- `source`: `real`(실제 제출 오답) | `repro`(흔한 실수 재현) | `mut`(자동 변이)
+- `source`: `repro`(흔한 실수를 사람이 재현) | `mut`(자동 변이). 실제 제출 오답은 수집하지 않는다.
 - `bug_type`: 아래 원인 유형 코드
 - `operator`: 변이 연산자 이름(변이 버그만)
-- `note`: 틀린 이유 한두 문장(실제 오답은 필수, 실험 ④ 채점 기준)
+- `note`: 틀린 이유 한두 문장(재현 버그는 필수, 실험 ④ 채점 기준)
 - `fail_rate`: 무작위 입력 1,000개 중 실패 비율(tools/mutate.py가 채움). 쉬움 > 0.1, 보통 0.01~0.1, 어려움 < 0.01
 
 ## 2. 원인 유형 코드
