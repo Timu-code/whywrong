@@ -1,4 +1,16 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,CASE,,15,왼쪽 위가 흰색인 체스판만 비교하고 검은색으로 시작하는 경우(64-cnt)를 빠뜨림,
-repro_02.py,repro,BOUND,,8,시작 위치 범위를 range(n-8)로 잡아 마지막 행·열에서 시작하는 8x8을 검사하지 않음,
-repro_03.py,repro,LOGIC,,6,8x8을 자를 위치를 탐색하지 않고 맨 왼쪽 위 8x8만 검사함 (보드가 8x8이면 통과),
+repro_01.py,repro,CASE,,15,왼쪽 위가 흰색인 체스판만 비교하고 검은색으로 시작하는 경우(64-cnt)를 빠뜨림,0.3510
+repro_02.py,repro,BOUND,,7,시작 위치 범위를 range(n-8)로 잡아 마지막 행·열에서 시작하는 8x8을 검사하지 않음,0.5290
+repro_03.py,repro,LOGIC,,6,8x8을 자를 위치를 탐색하지 않고 맨 왼쪽 위 8x8만 검사함 (보드가 8x8이면 통과),0.8350
+mut_0001.py,mut,BOUND,range_bound,11,11행 range 끝 `n - 7` → `n - 7 - 1`,0.3190
+mut_0002.py,mut,BOUND,range_bound,11,11행 range 끝 `n - 7` → `n - 7 + 1`,1.0000
+mut_0003.py,mut,BOUND,range_bound,12,12행 range 끝 `m - 7` → `m - 7 - 1`,0.2940
+mut_0004.py,mut,INIT,init_value,13,13행 초기값 `0` → `1`,0.9320
+mut_0005.py,mut,BOUND,range_bound,14,14행 range 끝 `i + 8` → `i + 8 - 1`,0.9470
+mut_0006.py,mut,LOGIC,cmp_negate,17,17행 비교 `==` → `!=`,0.8690
+mut_0007.py,mut,CASE,drop_if,17,17~18행 if 블록 제거 (`if array[k][l] == 'B':`),0.9970
+mut_0008.py,mut,LOGIC,arith_swap,18,18행 `+=` → `-=`,1.0000
+mut_0009.py,mut,CASE,drop_if,20,20~21행 if 블록 제거 (`if array[k][l] == 'W':`),0.9980
+mut_0010.py,mut,LOGIC,arith_swap,21,21행 `+=` → `-=`,1.0000
+mut_0011.py,mut,BOUND,const_pm1,23,23행 `64 - count` → `65 - count`,0.4530
+mut_0012.py,mut,BOUND,const_pm1,23,23행 `64 - count` → `63 - count`,0.5090

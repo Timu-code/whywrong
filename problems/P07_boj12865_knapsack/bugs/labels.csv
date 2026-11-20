@@ -1,4 +1,11 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,LOGIC,,9,용량을 작은 쪽부터 갱신해 같은 물건을 여러 번 담는 무한 배낭이 됨,
-repro_02.py,repro,LOGIC,,7,가치/무게 비율 그리디는 0/1 배낭의 최적해를 보장하지 않음,
-repro_03.py,repro,BOUND,,5,DP 배열 크기를 k로 잡아 무게 합이 정확히 K인 조합을 고려하지 못함,
+repro_01.py,repro,LOGIC,,8,용량을 작은 쪽부터 갱신해 같은 물건을 여러 번 담는 무한 배낭이 됨,0.8810
+repro_02.py,repro,LOGIC,,6,가치/무게 비율 그리디는 0/1 배낭의 최적해를 보장하지 않음,0.2470
+repro_03.py,repro,BOUND,,5,DP 배열 크기를 k로 잡아 무게 합이 정확히 K인 조합을 고려하지 못함,0.0240
+mut_0001.py,mut,BOUND,const_pm1,7,7행 `k + 1` → `k + 2`,0.9900
+mut_0002.py,mut,BOUND,const_pm1,7,7행 `k + 1` → `k + 0`,0.9900
+mut_0003.py,mut,BOUND,range_bound,10,10행 range 끝 `n` → `n - 1`,0.3950
+mut_0004.py,mut,BOUND,range_bound,10,10행 range 끝 `n` → `n + 1`,1.0000
+mut_0005.py,mut,BOUND,range_bound,16,16행 range 끝 `w-1` → `w-1 - 1`,0.2260
+mut_0006.py,mut,BOUND,range_bound,16,16행 range 끝 `w-1` → `w-1 + 1`,0.0240
+mut_0007.py,mut,BOUND,range_bound,16,16행 range 시작 `k` → `k + 1`,0.9910

@@ -5,7 +5,6 @@ n = int(input())
 p, m = [], []
 for _ in range(n):
     x = int(input())
-    # 실수: 1도 양수와 함께 묶음 (1 * x < 1 + x)
     if x > 0:
         p.append(x)
     else:

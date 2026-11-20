@@ -15,7 +15,7 @@ lines = [str(t)]
 for _ in range(t):
     if a.mode == "random":
         n = r.randint(1, max(1, min(a.max_n, 100)))
-        hi = r.choice([3, 9])
+        hi = 9
     elif a.mode == "small":
         n = r.randint(1, max(1, a.max_n))
         hi = 3

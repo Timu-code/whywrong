@@ -1,4 +1,16 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,TLE,,9,질의마다 list.count를 호출하는 O(NM) 풀이라 N=M=200000에서 시간 초과,
-repro_02.py,repro,RTE,,10,딕셔너리에 없는 수를 조회할 때 기본값 없이 접근해 KeyError,
-repro_03.py,repro,LOGIC,,5,카드를 집합으로 저장해 같은 수가 여러 장이어도 1로 출력,
+repro_01.py,repro,TLE,,8,질의마다 list.count를 호출하는 O(NM) 풀이라 N=M=200000에서 시간 초과,0.0000
+repro_02.py,repro,RTE,,9,딕셔너리에 없는 수를 조회할 때 기본값 없이 접근해 KeyError,0.9580
+repro_03.py,repro,LOGIC,,5,카드를 집합으로 저장해 같은 수가 여러 장이어도 1로 출력,0.0000
+mut_0001.py,mut,BOUND,cmp_boundary,11,11행 비교 `<` → `<=`,1.0000
+mut_0002.py,mut,LOGIC,cmp_flip,11,11행 비교 `<` → `>`,0.9900
+mut_0003.py,mut,LOGIC,arith_swap,12,12행 `+` → `-`,1.0000
+mut_0004.py,mut,BOUND,cmp_boundary,13,13행 비교 `<` → `<=`,0.9670
+mut_0005.py,mut,LOGIC,cmp_flip,13,13행 비교 `<` → `>`,1.0000
+mut_0006.py,mut,BOUND,const_pm1,14,14행 `mid + 1` → `mid + 2`,0.9730
+mut_0007.py,mut,BOUND,const_pm1,14,14행 `mid + 1` → `mid + 0`,1.0000
+mut_0008.py,mut,BOUND,cmp_boundary,22,22행 비교 `<` → `<=`,1.0000
+mut_0009.py,mut,LOGIC,cmp_flip,22,22행 비교 `<` → `>`,1.0000
+mut_0010.py,mut,LOGIC,arith_swap,23,23행 `+` → `-`,1.0000
+mut_0011.py,mut,BOUND,const_pm1,25,25행 `mid + 1` → `mid + 2`,0.9790
+mut_0012.py,mut,BOUND,const_pm1,25,25행 `mid + 1` → `mid + 0`,1.0000

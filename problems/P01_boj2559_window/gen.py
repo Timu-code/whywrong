@@ -16,6 +16,11 @@ elif a.mode == "small":
 else:
     n = 100000
     vals = [r.choice([-100, 100, r.randint(-100, 100)]) for _ in range(n)]
-k = r.choice([1, n, r.randint(1, n)]) if a.mode != "max" else r.randint(n // 4, n // 2)
+if a.mode == "max":
+    k = r.randint(n // 4, n // 2)
+elif a.mode == "small":
+    k = r.choice([1, n, r.randint(1, n)])   # 경계값(K=1, K=N)을 자주
+else:
+    k = r.randint(1, n)                    # random: 균일
 print(n, k)
 print(*vals)

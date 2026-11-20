@@ -4,7 +4,6 @@ input = sys.stdin.readline
 n, m = map(int, input().split())
 b = [input().rstrip() for _ in range(n)]
 best = 64
-# 실수: range(n - 8)로 마지막 행·열에서 시작하는 8x8을 빠뜨림 (N 또는 M이 8이면 아예 검사 안 함)
 for i in range(n - 8):
     for j in range(m - 8):
         cnt = 0

@@ -12,5 +12,5 @@ for i in range(n - 7):
                 want = "W" if (x + y) % 2 == 0 else "B"
                 if b[i + x][j + y] != want:
                     cnt += 1
-        best = min(best, cnt)      # 실수: 왼쪽 위가 검은색인 경우(64 - cnt)를 고려하지 않음
+        best = min(best, cnt)
 print(best)

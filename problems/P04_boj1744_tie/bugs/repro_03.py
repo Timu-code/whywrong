@@ -15,7 +15,6 @@ for _ in range(n):
 p.sort(reverse=True)
 m.sort()
 for g in (p, m):
-    # 실수: 개수가 홀수일 때를 처리하지 않아 g[j + 1]에서 인덱스 범위 오류
     for j in range(0, len(g), 2):
         result += g[j] * g[j + 1]
 print(result)

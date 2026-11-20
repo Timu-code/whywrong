@@ -63,6 +63,9 @@ python tools/check_problem.py --all
 
 # 로컬 LLM 속도·형식 준수 측정
 python tools/bench_llm.py --models qwen2.5-coder:1.5b qwen2.5-coder:3b --runs 3
+
+# 변이 버그 생성 + 모든 버그의 난이도(fail_rate) 계산
+python tools/mutate.py --all --max 12
 ```
 
 출력 예:
@@ -96,7 +99,7 @@ LLM 호출은 모두 `logs/llm_calls.jsonl`에 기록된다(프롬프트, 응답
 | `validate.py` | 입력 검증기 (유효하면 종료 코드 0) |
 | `bugs/` | 오답 코드(`repro_*`: 흔한 실수를 사람이 재현, `mut_*`: 자동 변이)와 `labels.csv`(버그 유형, 틀린 이유) |
 
-정답 코드는 백준에서 맞은 풀이를 그대로 쓴다(P09만 메모리 때문에 같은 동작의 `Counter` 버전). 문제 설명은 원문을 요약한 것이다.
+정답 코드는 백준에서 맞은 풀이를 그대로 쓴다(P09만 메모리 때문에 같은 결과를 내는 이분 탐색 풀이로 교체). 문제 설명은 원문을 요약한 것이다.
 
 | ID | 문제 | 유형 | 재현 버그 (유형) |
 |---|---|---|---|
@@ -109,7 +112,7 @@ LLM 호출은 모두 `logs/llm_calls.jsonl`에 기록된다(프롬프트, 응답
 | P06 | 백준 2579 계단 오르기 | DP | n=1·2 인덱스 오류 (RTE), 연속 세 계단 조건 누락 (LOGIC), 마지막 계단 필수 무시 (CASE) |
 | P07 | 백준 12865 평범한 배낭 | 0/1 배낭 DP | 정방향 갱신 (LOGIC), 비율 그리디 (LOGIC), 배열 크기 K (BOUND) |
 | P08 | 백준 11724 연결 요소의 개수 | DFS/BFS | 재귀 한도 (RTE), 고립 정점 누락 (CASE), 단방향 간선 (LOGIC) |
-| P09 | 백준 10816 숫자 카드 2 | 해시 | `list.count` (TLE), 없는 키 (RTE), 집합 사용 (LOGIC) |
+| P09 | 백준 10816 숫자 카드 2 | 이분 탐색·해시 | `list.count` (TLE), 없는 키 (RTE), 집합 사용 (LOGIC) |
 | P10 | 백준 1018 체스판 다시 칠하기 | 브루트포스 | 한쪽 색만 비교 (CASE), 마지막 시작 위치 누락 (BOUND), 왼쪽 위 8x8만 (LOGIC) |
 
 ## 구성
@@ -123,6 +126,8 @@ LLM 호출은 모두 `logs/llm_calls.jsonl`에 기록된다(프롬프트, 응답
 | `src/pipeline.py` | `find_counterexample()`, CLI |
 | `prompts/` | LLM 프롬프트 (버전별 파일) |
 | `tools/check_problem.py` | 문제 패키지 점검 |
+| `tools/mutate.py` | 변이 생성기: 정답 코드에 실수를 한 군데씩 넣은 버그 생성, 버그별 fail_rate(난이도) 계산 |
+| `tools/batch_harness.py` | 한 프로세스에서 여러 입력을 연달아 실행 (변이 평가용) |
 | `tools/bench_llm.py` | 로컬 LLM 속도·형식 준수 측정 |
 | `docs/interfaces.md` | 문제 패키지·결과 기록·API 형식 |
 | `docs/hw_bench.md` | PC별 실행·LLM 속도 측정 결과 |

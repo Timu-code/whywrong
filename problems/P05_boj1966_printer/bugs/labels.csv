@@ -1,4 +1,13 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,LOGIC,,7,큐 회전을 무시하고 개수만 세어 같은 중요도 문서의 인쇄 순서가 달라지는 경우를 놓침,
-repro_02.py,repro,LOGIC,,13,큐가 아닌 처음 목록의 최댓값과 비교해 가장 중요한 문서를 인쇄한 뒤 무한 회전(시간 초과),
-repro_03.py,repro,IO,,19,테스트 케이스마다 한 줄씩 출력해야 하는데 결과를 한 줄에 공백으로 출력함 (T=1이면 통과),
+repro_01.py,repro,LOGIC,,7,큐 회전을 무시하고 개수만 세어 같은 중요도 문서의 인쇄 순서가 달라지는 경우를 놓침,0.3650
+repro_02.py,repro,LOGIC,,12,큐가 아닌 처음 목록의 최댓값과 비교해 가장 중요한 문서를 인쇄한 뒤 무한 회전(시간 초과),0.8824
+repro_03.py,repro,IO,,19,테스트 케이스마다 한 줄씩 출력해야 하는데 결과를 한 줄에 공백으로 출력함 (T=1이면 통과),0.6380
+mut_0001.py,mut,BOUND,range_bound,8,8행 range 끝 `t` → `t - 1`,1.0000
+mut_0002.py,mut,BOUND,range_bound,8,8행 range 끝 `t` → `t + 1`,1.0000
+mut_0003.py,mut,LOGIC,cmp_negate,15,15행 비교 `==` → `!=`,0.9701
+mut_0004.py,mut,BOUND,index_pm1,15,15행 인덱스 `[0]` → `[1]`,1.0000
+mut_0005.py,mut,BOUND,index_pm1,15,15행 인덱스 `[0]` → `[1]`,1.0000
+mut_0006.py,mut,BOUND,index_pm1,15,15행 인덱스 `[0]` → `[1]`,0.9670
+mut_0007.py,mut,LOGIC,minmax_swap,15,15행 `max` → `min`,0.9610
+mut_0008.py,mut,BOUND,index_pm1,18,18행 인덱스 `[1]` → `[0]`,0.9780
+mut_0009.py,mut,BOUND,index_pm1,18,18행 인덱스 `[0]` → `[1]`,1.0000

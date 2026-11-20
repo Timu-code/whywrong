@@ -1,4 +1,16 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,RTE,,7,배열을 n 크기로 만들고 d[1] d[2]를 무조건 채워 n=1 n=2에서 인덱스 범위 오류,
-repro_02.py,repro,LOGIC,,8,연속 세 계단을 밟지 못하는 조건을 점화식에 넣지 않음,
-repro_03.py,repro,CASE,,13,마지막 계단을 반드시 밟아야 하는 조건을 잊고 d[n-1]도 답 후보로 봄,
+repro_01.py,repro,RTE,,8,배열을 n 크기로 만들고 d[1] d[2]를 무조건 채워 n=1 n=2에서 인덱스 범위 오류,0.0810
+repro_02.py,repro,LOGIC,,8,연속 세 계단을 밟지 못하는 조건을 점화식에 넣지 않음,0.9190
+repro_03.py,repro,CASE,,12,마지막 계단을 반드시 밟아야 하는 조건을 잊고 d[n-1]도 답 후보로 봄,0.1390
+mut_0001.py,mut,BOUND,range_bound,9,9행 range 끝 `n` → `n - 1`,1.0000
+mut_0002.py,mut,BOUND,range_bound,9,9행 range 끝 `n` → `n + 1`,1.0000
+mut_0003.py,mut,BOUND,index_pm1,14,14행 인덱스 `[0]` → `[1]`,0.2430
+mut_0004.py,mut,BOUND,index_pm1,14,14행 인덱스 `[0]` → `[1]`,0.3300
+mut_0005.py,mut,BOUND,index_pm1,15,15행 인덱스 `[1]` → `[2]`,0.4950
+mut_0006.py,mut,LOGIC,arith_swap,16,16행 `+` → `-`,0.1230
+mut_0007.py,mut,LOGIC,arith_swap,16,16행 `+` → `-`,0.1390
+mut_0008.py,mut,BOUND,range_bound,18,18행 range 끝 `n` → `n - 1`,0.8880
+mut_0009.py,mut,BOUND,const_pm1,19,19행 `i - 2` → `i - 1`,0.8660
+mut_0010.py,mut,LOGIC,minmax_swap,19,19행 `max` → `min`,0.8880
+mut_0011.py,mut,BOUND,const_pm1,21,21행 `n - 1` → `n - 2`,1.0000
+mut_0012.py,mut,BOUND,const_pm1,21,21행 `n - 1` → `n - 0`,0.9590

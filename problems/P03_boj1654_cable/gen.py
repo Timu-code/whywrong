@@ -10,7 +10,7 @@ r = random.Random(a.seed)
 LMAX = 2**31 - 1
 if a.mode == "random":
     k = r.randint(1, max(1, min(a.max_n, 10000)))
-    lens = [r.randint(1, r.choice([100, 10**4, LMAX])) for _ in range(k)]
+    lens = [r.randint(1, LMAX) for _ in range(k)]
 elif a.mode == "small":
     k = r.randint(1, max(1, a.max_n))
     lens = [r.randint(1, 12) for _ in range(k)]

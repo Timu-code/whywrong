@@ -11,7 +11,6 @@ seen = [False] * (n + 1)
 
 
 def dfs(x):
-    # 실수: 재귀 한도를 늘리지 않음 → 긴 경로(정점 1000개)에서 RecursionError
     seen[x] = True
     for y in g[x]:
         if not seen[y]:

@@ -10,7 +10,7 @@ r = random.Random(a.seed)
 if a.mode == "random":
     n = r.randint(1, max(1, a.max_n))
     m = r.randint(1, max(1, a.max_n))
-    span = r.choice([5, 100, 10**7])
+    span = 10**7
 elif a.mode == "small":
     n = r.randint(1, max(1, a.max_n))
     m = r.randint(1, max(1, a.max_n))

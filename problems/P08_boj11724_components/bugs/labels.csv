@@ -1,4 +1,11 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,RTE,,14,재귀 DFS에서 재귀 한도를 늘리지 않아 정점 1000개짜리 긴 경로에서 RecursionError,
-repro_02.py,repro,CASE,,13,간선에 등장한 정점만 탐색해 간선이 없는 고립 정점을 연결 요소로 세지 않음,
-repro_03.py,repro,LOGIC,,9,방향 없는 간선을 한쪽 방향으로만 저장해 같은 요소가 여러 개로 나뉨,
+repro_01.py,repro,RTE,,14,재귀 DFS에서 재귀 한도를 늘리지 않아 정점 1000개짜리 긴 경로에서 RecursionError,0.0000
+repro_02.py,repro,CASE,,13,간선에 등장한 정점만 탐색해 간선이 없는 고립 정점을 연결 요소로 세지 않음,0.6130
+repro_03.py,repro,LOGIC,,9,방향 없는 간선을 한쪽 방향으로만 저장해 같은 요소가 여러 개로 나뉨,0.7190
+mut_0001.py,mut,BOUND,range_bound,10,10행 range 끝 `n + 1` → `n + 1 - 1`,1.0000
+mut_0002.py,mut,BOUND,range_bound,10,10행 range 시작 `1` → `1 + 1`,1.0000
+mut_0003.py,mut,BOUND,range_bound,16,16행 range 끝 `m` → `m - 1`,0.4300
+mut_0004.py,mut,BOUND,range_bound,16,16행 range 끝 `m` → `m + 1`,1.0000
+mut_0005.py,mut,CASE,drop_if,31,31~32행 if 블록 제거 (`if not visited[i]:`),0.8530
+mut_0006.py,mut,CASE,drop_if,34,34~38행 if 블록 제거 (`if len(array) != 0:`),1.0000
+mut_0007.py,mut,BOUND,index_pm1,36,36행 인덱스 `[0]` → `[1]`,0.5690

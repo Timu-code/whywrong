@@ -1,4 +1,16 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,INIT,,7,최댓값을 0으로 초기화해 모든 구간 합이 음수일 때 0을 출력함,
-repro_02.py,repro,BOUND,,9,반복문 끝을 n-1로 잡아 마지막 K일 구간을 검사하지 않음,
-repro_03.py,repro,TLE,,8,구간마다 K개를 다시 더하는 O(NK) 풀이라 N=100000에서 시간 초과,
+repro_01.py,repro,INIT,,6,최댓값을 0으로 초기화해 모든 구간 합이 음수일 때 0을 출력함,0.2110
+repro_02.py,repro,BOUND,,8,반복문 끝을 n-1로 잡아 마지막 K일 구간을 검사하지 않음,0.2070
+repro_03.py,repro,TLE,,7,구간마다 K개를 다시 더하는 O(NK) 풀이라 N=100000에서 시간 초과,0.0000
+mut_0001.py,mut,INIT,init_value,8,8행 초기값 `0` → `1`,1.0000
+mut_0002.py,mut,BOUND,range_bound,10,10행 range 끝 `k` → `k - 1`,0.9930
+mut_0003.py,mut,BOUND,range_bound,10,10행 range 끝 `k` → `k + 1`,0.9980
+mut_0004.py,mut,LOGIC,arith_swap,11,11행 `+=` → `-=`,0.9980
+mut_0005.py,mut,BOUND,range_bound,15,15행 range 끝 `n` → `n - 1`,0.2070
+mut_0006.py,mut,BOUND,range_bound,15,15행 range 끝 `n` → `n + 1`,1.0000
+mut_0007.py,mut,BOUND,range_bound,15,15행 range 시작 `k` → `k + 1`,0.7430
+mut_0008.py,mut,BOUND,range_bound,15,15행 range 시작 `k` → `k - 1`,0.8070
+mut_0009.py,mut,LOGIC,arith_swap,16,16행 `+=` → `-=`,0.8890
+mut_0010.py,mut,LOGIC,arith_swap,16,16행 `-` → `+`,0.8170
+mut_0011.py,mut,LOGIC,arith_swap,16,16행 `-` → `+`,0.8900
+mut_0012.py,mut,LOGIC,minmax_swap,17,17행 `max` → `min`,0.8900

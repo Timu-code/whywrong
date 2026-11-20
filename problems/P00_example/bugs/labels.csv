@@ -1,4 +1,15 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,INIT,,7,최댓값을 0으로 초기화해 모든 원소가 음수일 때 0을 출력함,
-repro_02.py,repro,BOUND,,8,반복문이 1부터 시작해 첫 원소를 포함한 부분합을 고려하지 않음(n=1이면 -10^9 출력),
-repro_03.py,repro,LOGIC,,7,연속 조건을 무시하고 양수를 모두 더해 사이에 음수가 낀 경우를 과대 계산함,
+repro_01.py,repro,INIT,,6,최댓값을 0으로 초기화해 모든 원소가 음수일 때 0을 출력함,0.0500
+repro_02.py,repro,BOUND,,7,반복문이 1부터 시작해 첫 원소를 포함한 부분합을 고려하지 않음(n=1이면 -10^9 출력),0.3330
+repro_03.py,repro,LOGIC,,6,연속 조건을 무시하고 양수를 모두 더해 사이에 음수가 낀 경우를 과대 계산함,0.7370
+mut_0001.py,mut,BOUND,index_pm1,6,6행 인덱스 `[0]` → `[1]`,0.4970
+mut_0002.py,mut,LOGIC,arith_swap,7,7행 `+` → `-`,0.9450
+mut_0003.py,mut,BOUND,const_pm1,7,7행 `1 + n` → `0 + n`,0.3460
+mut_0004.py,mut,BOUND,index_pm1,7,7행 슬라이스 경계 `1` → `2`,0.3330
+mut_0005.py,mut,BOUND,index_pm1,7,7행 슬라이스 경계 `1` → `0`,0.3500
+mut_0006.py,mut,BOUND,index_pm1,8,8행 인덱스 `[0]` → `[1]`,0.5390
+mut_0007.py,mut,BOUND,index_pm1,9,9행 슬라이스 경계 `1` → `2`,0.4420
+mut_0008.py,mut,BOUND,index_pm1,9,9행 슬라이스 경계 `1` → `0`,0.3780
+mut_0009.py,mut,LOGIC,arith_swap,10,10행 `+` → `-`,0.9070
+mut_0010.py,mut,LOGIC,minmax_swap,10,10행 `max` → `min`,0.8820
+mut_0011.py,mut,LOGIC,minmax_swap,11,11행 `max` → `min`,0.9370

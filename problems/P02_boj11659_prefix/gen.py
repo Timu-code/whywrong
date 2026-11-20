@@ -19,8 +19,11 @@ lines = [f"{n} {m}", " ".join(map(str, vals))]
 for _ in range(m):
     if a.mode == "max":
         i, j = r.randint(1, 10), r.randint(n - 10, n)   # 긴 구간 위주 (느린 풀이가 드러나게)
-    else:
-        i = r.choice([1, r.randint(1, n)])
+    elif a.mode == "small":
+        i = r.choice([1, r.randint(1, n)])       # 경계값(1, N, i=j)을 자주
         j = r.choice([i, n, r.randint(i, n)])
+    else:
+        i = r.randint(1, n)                      # random: 균일
+        j = r.randint(i, n)
     lines.append(f"{i} {j}")
 print("\n".join(lines))

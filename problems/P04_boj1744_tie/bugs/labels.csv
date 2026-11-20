@@ -1,4 +1,16 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,CASE,,9,1을 다른 양수와 묶어 더하는 것보다 손해를 봄 (1*x < 1+x),
-repro_02.py,repro,LOGIC,,11,0을 양수 그룹에 넣어 홀수 개 음수 중 남는 하나를 0과 묶어 없애지 못함,
-repro_03.py,repro,RTE,,19,그룹의 수가 홀수 개일 때 마지막 수의 짝 g[j+1]을 찾다가 인덱스 범위 오류,
+repro_01.py,repro,CASE,,8,1을 다른 양수와 묶어 더하는 것보다 손해를 봄 (1*x < 1+x),0.0100
+repro_02.py,repro,LOGIC,,11,0을 양수 그룹에 넣어 홀수 개 음수 중 남는 하나를 0과 묶어 없애지 못함,0.0070
+repro_03.py,repro,RTE,,18,그룹의 수가 홀수 개일 때 마지막 수의 짝 g[j+1]을 찾다가 인덱스 범위 오류,0.7530
+mut_0001.py,mut,INIT,init_value,9,9행 초기값 `0` → `1`,1.0000
+mut_0002.py,mut,BOUND,range_bound,11,11행 range 끝 `N` → `N - 1`,0.9990
+mut_0003.py,mut,BOUND,range_bound,11,11행 range 끝 `N` → `N + 1`,1.0000
+mut_0004.py,mut,LOGIC,cmp_negate,14,14행 비교 `==` → `!=`,1.0000
+mut_0005.py,mut,LOGIC,arith_swap,15,15행 `+=` → `-=`,0.0160
+mut_0006.py,mut,BOUND,cmp_boundary,17,17행 비교 `>` → `>=`,0.0070
+mut_0007.py,mut,LOGIC,cmp_flip,17,17행 비교 `>` → `<`,0.6880
+mut_0008.py,mut,LOGIC,cmp_negate,27,27행 비교 `==` → `!=`,0.9970
+mut_0009.py,mut,BOUND,range_bound,28,28행 range 끝 `len(i) - 1` → `len(i) - 1 + 1`,0.7530
+mut_0010.py,mut,BOUND,const_pm1,29,29행 `j + 1` → `j + 2`,0.6850
+mut_0011.py,mut,BOUND,const_pm1,29,29행 `j + 1` → `j + 0`,0.6850
+mut_0012.py,mut,LOGIC,arith_swap,31,31행 `+=` → `-=`,0.7460

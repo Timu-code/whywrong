@@ -1,4 +1,11 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,BOUND,,11,누적합에서 s[x-1] 대신 s[x]를 빼 구간의 첫 수가 빠짐,
-repro_02.py,repro,TLE,,8,질의마다 슬라이스 합을 구하는 O(NM) 풀이라 N=M=100000에서 시간 초과,
-repro_03.py,repro,IO,,13,질의 결과를 줄마다 출력해야 하는데 한 줄에 공백으로 이어 출력함 (M=1이면 통과),
+repro_01.py,repro,BOUND,,11,누적합에서 s[x-1] 대신 s[x]를 빼 구간의 첫 수가 빠짐,1.0000
+repro_02.py,repro,TLE,,8,질의마다 슬라이스 합을 구하는 O(NM) 풀이라 N=M=100000에서 시간 초과,0.0000
+repro_03.py,repro,IO,,13,질의 결과를 줄마다 출력해야 하는데 한 줄에 공백으로 이어 출력함 (M=1이면 통과),0.9660
+mut_0001.py,mut,BOUND,range_bound,12,12행 range 끝 `n + 1` → `n + 1 - 1`,0.8720
+mut_0002.py,mut,BOUND,range_bound,12,12행 range 끝 `n + 1` → `n + 1 + 1`,1.0000
+mut_0003.py,mut,BOUND,range_bound,12,12행 range 시작 `1` → `1 + 1`,0.6300
+mut_0004.py,mut,BOUND,const_pm1,13,13행 `i - 1` → `i - 2`,0.9590
+mut_0005.py,mut,BOUND,const_pm1,16,16행 `i - 1` → `i - 2`,0.9580
+mut_0006.py,mut,BOUND,range_bound,18,18행 range 끝 `m` → `m - 1`,1.0000
+mut_0007.py,mut,LOGIC,arith_swap,20,20행 `-` → `+`,0.9540

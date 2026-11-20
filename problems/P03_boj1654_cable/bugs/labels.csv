@@ -1,4 +1,16 @@
 file,source,bug_type,operator,line,note,fail_rate
-repro_01.py,repro,RTE,,7,이분 탐색 시작을 0으로 잡아 답이 작을 때 mid=0이 되어 0으로 나누기 오류,
-repro_02.py,repro,BOUND,,7,탐색 상한을 가장 짧은 랜선 길이로 잡아 그보다 긴 답을 찾지 못함,
-repro_03.py,repro,TLE,,7,이분 탐색 없이 최대 길이부터 1씩 줄이는 선형 탐색이라 길이가 2^31 근처면 시간 초과,
+repro_01.py,repro,RTE,,6,이분 탐색 시작을 0으로 잡아 답이 작을 때 mid=0이 되어 0으로 나누기 오류,0.0000
+repro_02.py,repro,BOUND,,6,탐색 상한을 가장 짧은 랜선 길이로 잡아 그보다 긴 답을 찾지 못함,0.0000
+repro_03.py,repro,TLE,,6,이분 탐색 없이 최대 길이부터 1씩 줄이는 선형 탐색이라 길이가 2^31 근처면 시간 초과,1.0000
+mut_0001.py,mut,BOUND,range_bound,7,7행 range 끝 `k` → `k - 1`,0.9990
+mut_0002.py,mut,INIT,init_value,9,9행 초기값 `1` → `0`,0.0000
+mut_0003.py,mut,LOGIC,minmax_swap,11,11행 `max` → `min`,0.0000
+mut_0004.py,mut,BOUND,cmp_boundary,13,13행 비교 `<=` → `<`,0.4380
+mut_0005.py,mut,LOGIC,cmp_flip,13,13행 비교 `<=` → `>=`,1.0000
+mut_0006.py,mut,INIT,init_value,15,15행 초기값 `0` → `1`,0.1600
+mut_0007.py,mut,BOUND,cmp_boundary,19,19행 비교 `>=` → `>`,0.1540
+mut_0008.py,mut,LOGIC,cmp_flip,19,19행 비교 `>=` → `<=`,1.0000
+mut_0009.py,mut,BOUND,const_pm1,20,20행 `mid + 1` → `mid + 2`,0.4300
+mut_0010.py,mut,BOUND,const_pm1,20,20행 `mid + 1` → `mid + 0`,1.0000
+mut_0011.py,mut,BOUND,const_pm1,23,23행 `mid - 1` → `mid - 2`,0.3350
+mut_0012.py,mut,BOUND,const_pm1,23,23행 `mid - 1` → `mid - 0`,1.0000

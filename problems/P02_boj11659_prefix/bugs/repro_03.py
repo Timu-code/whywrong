@@ -10,4 +10,4 @@ ans = []
 for _ in range(m):
     x, y = map(int, input().split())
     ans.append(s[y] - s[x - 1])
-print(*ans)          # 실수: 질의마다 줄을 바꿔야 하는데 한 줄에 공백으로 출력
+print(*ans)

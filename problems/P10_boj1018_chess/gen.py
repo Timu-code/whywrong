@@ -23,7 +23,7 @@ def board(n, m, noise):
 
 if a.mode == "random":
     n, m = r.randint(8, max(8, min(a.max_n, 50))), r.randint(8, max(8, min(a.max_n, 50)))
-    rows = board(n, m, r.choice([0.05, 0.3, 0.5]))
+    rows = board(n, m, 0.5)
 elif a.mode == "small":
     n, m = r.randint(8, max(8, a.max_n)), r.randint(8, max(8, a.max_n))
     rows = board(n, m, r.choice([0.0, 0.05, 0.1]))

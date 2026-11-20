@@ -1,7 +1,7 @@
 id: P09
-title: 숫자 카드 2 (해시/이분 탐색)
+title: 숫자 카드 2 (이분 탐색)
 source: "백준 10816"
-tags: [hash, counting, binary_search]
+tags: [binary_search, sorting, hash]
 time_limit: 2.0
 compare: exact
 small_max_n: 6

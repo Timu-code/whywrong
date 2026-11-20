@@ -6,7 +6,7 @@ n, m = map(int, input().split())
 g = [[] for _ in range(n + 1)]
 for _ in range(m):
     u, v = map(int, input().split())
-    g[u].append(v)          # 실수: 방향 없는 그래프인데 한쪽 방향만 저장
+    g[u].append(v)
 seen = [False] * (n + 1)
 cnt = 0
 for s in range(1, n + 1):

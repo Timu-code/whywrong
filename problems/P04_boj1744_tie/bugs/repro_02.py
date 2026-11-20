@@ -8,7 +8,7 @@ for _ in range(n):
     x = int(input())
     if x == 1:
         result += 1
-    elif x >= 0:          # 실수: 0을 양수 쪽에 넣어 남는 음수를 0으로 지우지 못함
+    elif x >= 0:
         p.append(x)
     else:
         m.append(x)

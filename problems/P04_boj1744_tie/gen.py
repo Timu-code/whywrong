@@ -9,7 +9,7 @@ a = ap.parse_args()
 r = random.Random(a.seed)
 if a.mode == "random":
     n = r.randint(1, max(1, min(a.max_n, 49)))
-    vals = [r.choice([r.randint(-1000, 1000), r.randint(-2, 2)]) for _ in range(n)]
+    vals = [r.randint(-1000, 1000) for _ in range(n)]
 elif a.mode == "small":
     n = r.randint(1, max(1, a.max_n))
     vals = [r.randint(-3, 3) for _ in range(n)]

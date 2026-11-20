@@ -16,4 +16,4 @@ for _ in range(int(input())):
             if i == m:
                 out.append(cnt)
                 break
-print(" ".join(map(str, out)))   # 실수: 테스트 케이스마다 줄을 바꿔야 하는데 한 줄에 출력
+print(" ".join(map(str, out)))

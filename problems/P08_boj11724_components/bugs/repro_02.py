@@ -10,7 +10,6 @@ for _ in range(m):
     g.setdefault(v, []).append(u)
 seen = set()
 cnt = 0
-# 실수: 간선에 등장한 정점만 세어 고립 정점(간선 없는 정점)을 빠뜨림
 for s in g:
     if s in seen:
         continue
