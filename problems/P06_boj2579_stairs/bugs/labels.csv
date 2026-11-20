@@ -1,0 +1,3 @@
+file,source,bug_type,operator,line,note,fail_rate
+repro_01.py,repro,RTE,,7,배열을 n 크기로 만들고 d[1] d[2]를 무조건 채워 n=1 n=2에서 인덱스 범위 오류,
+repro_02.py,repro,LOGIC,,8,연속 세 계단을 밟지 못하는 조건을 점화식에 넣지 않음,

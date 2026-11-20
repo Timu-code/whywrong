@@ -1,0 +1,11 @@
+id: P07
+title: 평범한 배낭 (0/1 배낭 DP)
+source: "백준 12865"
+tags: [dp, knapsack]
+time_limit: 3.0
+compare: exact
+small_max_n: 6
+random_max_n: 20
+input_format: |
+  첫 줄 N K (1 ≤ N ≤ 100, 1 ≤ K ≤ 100000), 다음 N줄 W V (1 ≤ W ≤ 100000, 0 ≤ V ≤ 1000)
+pitfalls: [같은 물건을 두 번 넣는 반복 순서, 무게가 K보다 큰 물건, 가치 0, 무게가 정확히 K]

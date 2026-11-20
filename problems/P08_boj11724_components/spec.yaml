@@ -1,0 +1,11 @@
+id: P08
+title: 연결 요소의 개수 (DFS/BFS)
+source: "백준 11724"
+tags: [graph, dfs, bfs]
+time_limit: 2.0
+compare: exact
+small_max_n: 6
+random_max_n: 20
+input_format: |
+  첫 줄 N M (1 ≤ N ≤ 1000, 0 ≤ M ≤ N(N-1)/2), 다음 M줄 u v (1 ≤ u, v ≤ N, u ≠ v, 중복 간선 없음)
+pitfalls: [간선이 없는 고립 정점, M = 0, 긴 경로에서 재귀 깊이 초과, 양방향 간선]

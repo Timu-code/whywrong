@@ -2,7 +2,7 @@
 
 사용:
     python tools/bench_llm.py --models qwen2.5-coder:1.5b qwen2.5-coder:3b --runs 3
-    python tools/bench_llm.py --problem P00 --bug real_01.py --models qwen2.5-coder:7b --runs 2
+    python tools/bench_llm.py --problem P00 --bug repro_01.py --models qwen2.5-coder:7b --runs 2
 
 측정: 호출 1회 시간, 생성 토큰 수, JSON 파싱 성공, 유효 입력 수(validate 통과), 반례 적중 수(실제로 출력이 다른 입력).
 첫 호출은 모델을 메모리에 올리는 시간이 포함되므로 따로 표시한다(warm-up).
@@ -45,7 +45,7 @@ def main(argv=None) -> int:
     sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--problem", default="P00")
-    ap.add_argument("--bug", default="real_01.py")
+    ap.add_argument("--bug", default="repro_01.py")
     ap.add_argument("--models", nargs="+", default=["qwen2.5-coder:1.5b", "qwen2.5-coder:3b", "qwen2.5-coder:7b"])
     ap.add_argument("--runs", type=int, default=3)
     args = ap.parse_args(argv)

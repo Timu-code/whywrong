@@ -14,7 +14,7 @@ def test_correct_code_has_no_counterexample():
 
 def test_known_bugs_are_found():
     p = load_problem("P00")
-    for bug in ("real_01.py", "real_02.py"):
+    for bug in ("repro_01.py", "repro_02.py"):
         rec = find_counterexample(p, os.path.join(p.bugs_dir, bug), method="edge", budget=60, seed=0)
         assert rec["found"], bug
         assert rec["fail_status"] == "WA"
@@ -23,7 +23,7 @@ def test_known_bugs_are_found():
 
 def test_record_keys():
     p = load_problem("P00")
-    rec = find_counterexample(p, os.path.join(p.bugs_dir, "real_01.py"), budget=50)
+    rec = find_counterexample(p, os.path.join(p.bugs_dir, "repro_01.py"), budget=50)
     for k in ("problem", "bug", "method", "seed", "found", "first_hit_exec", "execs",
               "invalid", "elapsed", "cex_size_raw", "fail_status", "llm_calls", "parse_fail"):
         assert k in rec

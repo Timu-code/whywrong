@@ -1,0 +1,4 @@
+file,source,bug_type,operator,line,note,fail_rate
+repro_01.py,repro,RTE,,14,재귀 DFS에서 재귀 한도를 늘리지 않아 정점 1000개짜리 긴 경로에서 RecursionError,
+repro_02.py,repro,CASE,,13,간선에 등장한 정점만 탐색해 간선이 없는 고립 정점을 연결 요소로 세지 않음,
+repro_03.py,repro,LOGIC,,9,방향 없는 간선을 한쪽 방향으로만 저장해 같은 요소가 여러 개로 나뉨,

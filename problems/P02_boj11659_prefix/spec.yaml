@@ -1,0 +1,11 @@
+id: P02
+title: 구간 합 구하기 4
+source: "백준 11659"
+tags: [prefix_sum]
+time_limit: 2.0
+compare: exact
+small_max_n: 6
+random_max_n: 30
+input_format: |
+  첫 줄 N M (1 ≤ N, M ≤ 100000), 둘째 줄 자연수 N개 (≤ 1000), 다음 M줄 i j (1 ≤ i ≤ j ≤ N)
+pitfalls: [i = 1, i = j, j = N, N = 1]

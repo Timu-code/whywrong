@@ -1,0 +1,11 @@
+id: P03
+title: 랜선 자르기 (매개변수 탐색)
+source: "백준 1654"
+tags: [binary_search, parametric_search]
+time_limit: 2.0
+compare: exact
+small_max_n: 4
+random_max_n: 20
+input_format: |
+  첫 줄 K N (1 ≤ K ≤ 10000, 1 ≤ N ≤ 1000000, K ≤ N), 다음 K줄 길이 (1 ≤ 길이 ≤ 2147483647), 길이 합 ≥ N
+pitfalls: [답이 1, 답이 가장 긴 랜선 길이, 가장 짧은 랜선보다 답이 큰 경우, K = 1]

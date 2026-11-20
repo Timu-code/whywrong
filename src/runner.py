@@ -37,26 +37,42 @@ def run(code_path: str, input_str: str, time_limit: float = 2.0) -> Result:
     """code_path의 파이썬 코드를 input_str을 표준 입력으로 주고 실행한다."""
     code_path = os.path.abspath(code_path)
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    start = time.perf_counter()
+    # 입력은 파이프가 아니라 임시 파일로 넘긴다.
+    # Windows의 subprocess.run(input=...)은 표준 입력 쓰기가 끝나야 시간 제한을 검사하므로,
+    # 큰 입력을 천천히 읽는 코드(TLE 버그)에서는 시간 제한이 사실상 작동하지 않았다(2초 제한에 257초 실행).
+    fd, in_path = tempfile.mkstemp(dir=_WORKDIR, suffix=".in")
     try:
-        proc = subprocess.run(
-            [PYTHON, *PYTHON_FLAGS, code_path],
-            input=input_str,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=time_limit,
-            cwd=_WORKDIR,
-            env=env,
-        )
-    except subprocess.TimeoutExpired as e:
-        out = e.stdout if isinstance(e.stdout, str) else (e.stdout or b"").decode("utf-8", "replace")
-        err = e.stderr if isinstance(e.stderr, str) else (e.stderr or b"").decode("utf-8", "replace")
-        return Result(TLE, out, err, time.perf_counter() - start)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
+            f.write(input_str)
+        start = time.perf_counter()
+        with open(in_path, "rb") as fin:
+            try:
+                proc = subprocess.run(
+                    [PYTHON, *PYTHON_FLAGS, code_path],
+                    stdin=fin,
+                    capture_output=True,
+                    timeout=time_limit,
+                    cwd=_WORKDIR,
+                    env=env,
+                )
+            except subprocess.TimeoutExpired as e:
+                return Result(TLE, _decode(e.stdout), _decode(e.stderr), time.perf_counter() - start)
+    finally:
+        try:
+            os.remove(in_path)
+        except OSError:
+            pass
     elapsed = time.perf_counter() - start
     status = OK if proc.returncode == 0 else RE
-    return Result(status, proc.stdout, proc.stderr, elapsed)
+    return Result(status, _decode(proc.stdout), _decode(proc.stderr), elapsed)
+
+
+def _decode(b) -> str:
+    if b is None:
+        return ""
+    if isinstance(b, str):
+        return b
+    return b.decode("utf-8", "replace").replace("\r\n", "\n")
 
 
 def normalize(text: str) -> list[str]:

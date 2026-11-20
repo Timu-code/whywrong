@@ -1,0 +1,11 @@
+id: P05
+title: 프린터 큐 (큐 시뮬레이션)
+source: "백준 1966"
+tags: [queue, simulation]
+time_limit: 2.0
+compare: exact
+small_max_n: 5
+random_max_n: 20
+input_format: |
+  첫 줄 T (1 ≤ T ≤ 100), 케이스마다 "N M" 줄 (1 ≤ N ≤ 100, 0 ≤ M < N)과 중요도 N개 줄 (1 ≤ 중요도 ≤ 9)
+pitfalls: [중요도 중복, 대상 문서가 맨 앞, N = 1, 모든 중요도가 같음]

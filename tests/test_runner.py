@@ -50,3 +50,13 @@ def test_cache_hit(tmp_path):
     c.get("T", f, "hi\n", 2.0)
     c.get("T", f, "hi\n", 2.0)
     assert c.misses == 1 and c.hits == 1
+
+
+def test_time_limit_with_large_slowly_read_input(tmp_path):
+    """큰 입력을 한 줄씩 천천히 읽는 코드도 제한 시간에 끊겨야 한다 (Windows 파이프 쓰기 막힘 회귀 방지)."""
+    f = _write(tmp_path, "slow.py", "import sys, time\nfor line in sys.stdin:\n    time.sleep(0.01)\n")
+    big = "1 2 3 4 5 6 7 8\n" * 200000      # 약 3MB
+    t0 = time.perf_counter()
+    r = run(f, big, time_limit=1.0)
+    assert r.status == TLE
+    assert time.perf_counter() - t0 < 1.0 + 4.0

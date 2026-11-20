@@ -1,0 +1,11 @@
+id: P06
+title: 계단 오르기 (DP)
+source: "백준 2579"
+tags: [dp]
+time_limit: 2.0
+compare: exact
+small_max_n: 9
+random_max_n: 30
+input_format: |
+  첫 줄 n (1 ≤ n ≤ 300), 다음 n줄 점수 (1 ≤ 점수 ≤ 10000)
+pitfalls: [n = 1, n = 2, 연속 세 계단 금지, 마지막 계단 필수]

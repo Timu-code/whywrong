@@ -1,0 +1,11 @@
+id: P04
+title: 수 묶기 (그리디)
+source: "백준 1744"
+tags: [greedy, sorting, case_analysis]
+time_limit: 2.0
+compare: exact
+small_max_n: 7
+random_max_n: 49
+input_format: |
+  첫 줄 N (1 ≤ N ≤ 49), 다음 N줄 정수 (-1000 ≤ 값 ≤ 1000)
+pitfalls: [1은 묶지 않는 편이 이득, 0은 남는 음수와 묶기, 음수 개수가 홀수, 양수 개수가 홀수]

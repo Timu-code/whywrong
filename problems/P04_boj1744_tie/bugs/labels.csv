@@ -1,0 +1,3 @@
+file,source,bug_type,operator,line,note,fail_rate
+repro_01.py,repro,CASE,,9,1을 다른 양수와 묶어 더하는 것보다 손해를 봄 (1*x < 1+x),
+repro_02.py,repro,LOGIC,,11,0을 양수 그룹에 넣어 홀수 개 음수 중 남는 하나를 0과 묶어 없애지 못함,

@@ -1,7 +1,7 @@
 """반례 찾기 파이프라인과 CLI.
 
 사용 예:
-    python -m src.pipeline --problem P00 --code problems/P00_example/bugs/real_01.py --method random
+    python -m src.pipeline --problem P00 --code problems/P00_example/bugs/repro_01.py --method random
 
 현재 구현: random, edge 방법 / 입력 검증 / 차분 실행.
 예정: llm, hybrid 방법(단계 3~4), 최소화(minimize.py), 원인 진단(diagnose.py).

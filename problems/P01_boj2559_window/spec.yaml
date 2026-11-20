@@ -1,0 +1,11 @@
+id: P01
+title: 수열 (연속 K일 합의 최댓값)
+source: "백준 2559"
+tags: [prefix_sum, sliding_window, two_pointer]
+time_limit: 2.0
+compare: exact
+small_max_n: 8
+random_max_n: 30
+input_format: |
+  첫 줄 N K (2 ≤ N ≤ 100000, 1 ≤ K ≤ N), 둘째 줄 정수 N개 (-100 ≤ 값 ≤ 100)
+pitfalls: [모든 합이 음수, K = N, K = 1, 마지막 구간]

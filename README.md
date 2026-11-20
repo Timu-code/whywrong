@@ -55,8 +55,8 @@ ollama pull qwen2.5-coder:7b
 
 ```
 # 반례 찾기
-python -m src.pipeline --problem P00 --code problems/P00_example/bugs/real_01.py --method random
-python -m src.pipeline --problem P00 --code problems/P00_example/bugs/real_02.py --method edge --budget 100 --seed 1
+python -m src.pipeline --problem P00 --code problems/P00_example/bugs/repro_01.py --method random
+python -m src.pipeline --problem P00 --code problems/P00_example/bugs/repro_02.py --method edge --budget 100 --seed 1
 
 # 문제 패키지 점검 (정답·브루트포스 일치, 생성기 출력 검증, 결정성, 시간, 라벨)
 python tools/check_problem.py --all
@@ -67,7 +67,7 @@ python tools/bench_llm.py --models qwen2.5-coder:1.5b qwen2.5-coder:3b --runs 3
 
 출력 예:
 ```
-문제 P00 / 코드 real_01.py / 방법 random / 시드 0
+문제 P00 / 코드 repro_01.py / 방법 random / 시드 0
 실행 3회, 무효 입력 0개, 0.199초
 반례 발견 (WA) - 3번째 실행
 ----- 입력 -----
@@ -94,11 +94,23 @@ LLM 호출은 모두 `logs/llm_calls.jsonl`에 기록된다(프롬프트, 응답
 | `solution.py` / `brute.py` | 정답 / 작은 입력용 단순 풀이 |
 | `gen.py` | 입력 생성기 (`--seed --mode random\|small\|max --max_n`, 같은 인자면 같은 출력) |
 | `validate.py` | 입력 검증기 (유효하면 종료 코드 0) |
-| `bugs/` | 오답 코드(`real_*`: 실제 오답, `mut_*`: 변이 버그)와 `labels.csv`(버그 유형, 틀린 이유) |
+| `bugs/` | 오답 코드(`real_*`: 실제 제출 오답, `repro_*`: 흔한 실수 재현, `mut_*`: 자동 변이)와 `labels.csv`(버그 유형, 틀린 이유) |
 
-| 문제 | 유형 | 버그 |
-|---|---|---|
-| P00 최대 연속 부분합 (예시) | DP | `real_01` 최댓값 0 초기화, `real_02` 첫 원소 누락 |
+정답 코드는 백준에서 맞은 풀이를 그대로 쓴다(P09만 메모리 때문에 같은 동작의 `Counter` 버전). 문제 설명은 원문을 요약한 것이다.
+
+| ID | 문제 | 유형 | 재현 버그 (유형) |
+|---|---|---|---|
+| P00 | 최대 연속 부분합 (예시) | DP | 최댓값 0 초기화 (INIT), 첫 원소 누락 (BOUND) |
+| P01 | 백준 2559 수열 | 슬라이딩 윈도우 | 최댓값 0 초기화 (INIT), 마지막 구간 누락 (BOUND), O(NK) (TLE) |
+| P02 | 백준 11659 구간 합 구하기 4 | 누적합 | `s[x]`를 뺌 (BOUND), 질의마다 합 (TLE) |
+| P03 | 백준 1654 랜선 자르기 | 매개변수 탐색 | 시작 0 → 0으로 나누기 (RTE), 상한을 최솟값으로 (BOUND) |
+| P04 | 백준 1744 수 묶기 | 그리디 | 1을 묶음 (CASE), 0을 양수 쪽에 (LOGIC) |
+| P05 | 백준 1966 프린터 큐 | 큐 시뮬레이션 | 회전 무시 (LOGIC), 처음 최댓값 고정 (LOGIC) |
+| P06 | 백준 2579 계단 오르기 | DP | n=1·2 인덱스 오류 (RTE), 연속 세 계단 조건 누락 (LOGIC) |
+| P07 | 백준 12865 평범한 배낭 | 0/1 배낭 DP | 정방향 갱신 (LOGIC), 비율 그리디 (LOGIC) |
+| P08 | 백준 11724 연결 요소의 개수 | DFS/BFS | 재귀 한도 (RTE), 고립 정점 누락 (CASE), 단방향 간선 (LOGIC) |
+| P09 | 백준 10816 숫자 카드 2 | 해시 | `list.count` (TLE), 없는 키 (RTE), 집합 사용 (LOGIC) |
+| P10 | 백준 1018 체스판 다시 칠하기 | 브루트포스 | 한쪽 색만 비교 (CASE), 마지막 시작 위치 누락 (BOUND) |
 
 ## 구성
 

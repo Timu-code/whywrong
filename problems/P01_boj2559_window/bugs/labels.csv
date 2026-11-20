@@ -1,0 +1,4 @@
+file,source,bug_type,operator,line,note,fail_rate
+repro_01.py,repro,INIT,,7,최댓값을 0으로 초기화해 모든 구간 합이 음수일 때 0을 출력함,
+repro_02.py,repro,BOUND,,9,반복문 끝을 n-1로 잡아 마지막 K일 구간을 검사하지 않음,
+repro_03.py,repro,TLE,,8,구간마다 K개를 다시 더하는 O(NK) 풀이라 N=100000에서 시간 초과,
