@@ -1,0 +1,11 @@
+# 단계 3 smoke 실험: 파이프라인 전체가 도는지, 버그 하나당 시간이 얼마인지 확인
+name: smoke
+problems: [P01, P02]
+bug_sources: [repro, mut]
+bugs_per_problem: 5
+methods: [random, edge, llm, hybrid]
+models: [qwen2.5-coder:3b]
+seeds: [0]
+budget: 200
+time_budget: 60
+max_rounds: 3

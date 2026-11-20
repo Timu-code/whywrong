@@ -38,12 +38,14 @@ def test_generate_json_bad_json_does_not_crash(monkeypatch, tmp_path):
     assert not r.ok and r.data is None and r.raw == "not json"
 
 
-def test_generate_json_connection_error(monkeypatch, tmp_path):
+def test_generate_json_connection_error_raises(monkeypatch, tmp_path):
+    """서버가 꺼져 있으면 '파싱 실패'로 조용히 넘어가지 않고 예외로 멈춰야 한다."""
+    import pytest
     monkeypatch.setattr(llm, "LOG_PATH", str(tmp_path / "calls.jsonl"))
 
     def boom(*a, **k):
         raise llm.requests.ConnectionError("no server")
 
     monkeypatch.setattr(llm.requests, "post", boom)
-    r = llm.generate_json("prompt", model="fake")
-    assert not r.ok and "ConnectionError" in r.error
+    with pytest.raises(llm.LLMUnavailable):
+        llm.generate_json("prompt", model="fake")

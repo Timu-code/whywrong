@@ -44,6 +44,14 @@ def test_float_compare():
     assert not same_output("1 2", "1", "float(1e-6)")
 
 
+def test_workdir_recreated_if_deleted(tmp_path):
+    import shutil
+    import src.runner as rn
+    f = _write(tmp_path, "ok.py", "print(1)\n")
+    shutil.rmtree(rn._WORKDIR, ignore_errors=True)
+    assert run(f, "").status == OK
+
+
 def test_cache_hit(tmp_path):
     f = _write(tmp_path, "echo.py", "print(input())\n")
     c = OutputCache()

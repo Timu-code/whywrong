@@ -40,6 +40,7 @@ def run(code_path: str, input_str: str, time_limit: float = 2.0) -> Result:
     # 입력은 파이프가 아니라 임시 파일로 넘긴다.
     # Windows의 subprocess.run(input=...)은 표준 입력 쓰기가 끝나야 시간 제한을 검사하므로,
     # 큰 입력을 천천히 읽는 코드(TLE 버그)에서는 시간 제한이 사실상 작동하지 않았다(2초 제한에 257초 실행).
+    os.makedirs(_WORKDIR, exist_ok=True)   # 임시 폴더가 외부 정리로 지워져도 다시 만든다 (11/20 예비 실험 중 발생)
     fd, in_path = tempfile.mkstemp(dir=_WORKDIR, suffix=".in")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:

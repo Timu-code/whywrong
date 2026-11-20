@@ -97,18 +97,24 @@ find_counterexample(problem, bug_path, method, budget=200, seed=0, model=None,
 explain(problem_id, code_text, method, model, on_progress=None) -> dict   # 단계 4 (웹용)
 ```
 
-## 4. 결과 jsonl (한 줄 = 버그 1개 × 방법 1개 × 시드 1개)
+## 4. 결과 jsonl (한 줄 = 버그 1개 × 방법 1개 × 모델 1개 × 시드 1개, `eval/run_eval.py`가 씀)
 
 ```json
 {"problem":"P01","bug":"mut_0007.py","method":"hybrid","model":"qwen2.5-coder:3b","seed":0,
- "found":true,"first_hit_exec":14,"execs":14,"invalid":3,"elapsed":21.4,
- "cex_input":"…","expected":"…","actual":"…",
- "cex_size_raw":37,"cex_size_min":3,"fail_status":"WA","diag_type":"BOUND",
- "llm_calls":2,"parse_fail":0,"difficulty":"hard","bug_type":"BOUND","git_tag":"exp-main","pc":"B-laptop"}
+ "found":true,"first_hit_exec":14,"execs":14,"invalid":3,"elapsed":21.4,"cex_input":"…",
+ "cex_size_raw":37,"cex_size_min":null,"fail_status":"WA","diag_type":null,
+ "llm_calls":2,"llm_candidates":7,"parse_fail":0,"llm_time":18.2,"hit_source":"llm",
+ "bug_source":"mut","bug_type":"BOUND","operator":"cmp_boundary","fail_rate":"0.0040","difficulty":"hard",
+ "git_tag":"exp-main","pc":"B-laptop","config":"exp_main_B","error":"","time":"2026-12-04T23:10:05"}
 ```
 - `fail_status`: `WA` | `TLE` | `RE` (못 찾으면 null)
-- `cex_size_raw`/`cex_size_min`: 입력 토큰 수 (최소화 전/후)
-- `difficulty`, `bug_type`, `git_tag`, `pc`: `eval/run_eval.py`가 채운다
+- `execs`: 실제로 실행한 입력 수(유효 입력), `invalid`: 검증기에서 거부된 입력 수
+- `llm_calls`·`llm_candidates`·`parse_fail`·`llm_time`: LLM 방법에서만 0이 아님. `llm_time`은 실행 시간 예산(`time_budget`)에서 제외
+- `hit_source`: 반례를 찾은 입력의 출처 (`llm` | `edge` | `random`) — `hybrid`에서 어느 단계가 찾았는지 분석용
+- `cex_size_raw`/`cex_size_min`: 입력 토큰 수 (최소화 전/후, 최소화는 단계 4)
+- `bug_source`·`bug_type`·`operator`·`fail_rate`·`difficulty`: `labels.csv`에서 복사
+- `error`: 비어 있지 않으면 그 조합은 실행 오류 → 집계에서 제외
+- 출력 원문(`expected`, `actual`)은 용량 때문에 저장하지 않는다 (CLI에서는 보여 줌)
 
 ## 5. LLM 호출 로그 (`logs/llm_calls.jsonl`, 커밋하지 않음)
 시각, 모델, 프롬프트 버전, 프롬프트 원문, 응답 원문, 소요 시간, 파싱 성공 여부.

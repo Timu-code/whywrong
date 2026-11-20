@@ -20,6 +20,10 @@ OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 DEFAULT_MODEL = "qwen2.5-coder:3b"
 
 
+class LLMUnavailable(RuntimeError):
+    """Ollama 서버에 연결할 수 없음. 조용히 'LLM이 못 찾음'으로 기록되지 않도록 실험을 멈춘다."""
+
+
 @dataclass
 class LLMResponse:
     ok: bool               # JSON 파싱 성공 여부
@@ -67,6 +71,10 @@ def generate_json(prompt: str, model: str = DEFAULT_MODEL, prompt_version: str =
         data = json.loads(raw)
         if not isinstance(data, dict):
             raise ValueError("JSON 최상위가 객체가 아님")
+    except (requests.ConnectionError, requests.Timeout) as e:
+        _log({"time": _dt.datetime.now().isoformat(timespec="seconds"), "model": model,
+              "prompt_version": prompt_version, "error": f"{type(e).__name__}: {e}"})
+        raise LLMUnavailable(f"Ollama 서버({OLLAMA_URL})에 연결할 수 없습니다. Ollama 앱을 실행했는지 확인하세요. ({type(e).__name__})") from e
     except (requests.RequestException, ValueError) as e:
         err = f"{type(e).__name__}: {e}"
         data = None

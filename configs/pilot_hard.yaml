@@ -1,0 +1,11 @@
+# 예비 실험: 무작위로 잘 안 잡히는(보통·어려움) 버그만 모아 LLM의 효과를 먼저 본다
+name: pilot_hard
+problems: all
+bug_sources: [repro, mut]
+difficulty: [medium, hard]
+methods: [random, edge, llm, hybrid]
+models: [qwen2.5-coder:3b]
+seeds: [0]
+budget: 200
+time_budget: 60
+max_rounds: 3
