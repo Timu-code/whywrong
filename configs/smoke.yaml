@@ -1,4 +1,4 @@
-# 단계 3 smoke 실험: 파이프라인 전체가 도는지, 버그 하나당 시간이 얼마인지 확인
+# smoke 실험: 파이프라인 전체가 도는지, 버그 하나당 시간이 얼마인지 확인
 name: smoke
 problems: [P01, P02]
 bug_sources: [repro, mut]

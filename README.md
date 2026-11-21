@@ -143,7 +143,7 @@ LLM 호출은 모두 `logs/llm_calls.jsonl`에 기록된다(프롬프트, 응답
 | `eval/run_eval.py` | 설정 파일대로 실험 배치 실행 → `results/raw/*.jsonl` |
 | `configs/` | 실험 설정 (`smoke`, `pilot_hard`, `prompt_v1`/`v2` …) |
 | `web/` | Flask 웹: `app.py`(화면·API), `models.py`(SQLite 테이블), `jobs.py`(백그라운드 작업), `templates/`, `static/` |
-| `docs/user_study_kit/` | 사용자 실험 배정표 등 |
+| `docs/user_study_kit/` | 예비 사용 평가 배정표 |
 | `prompts/` | LLM 프롬프트 (버전별 파일) |
 | `tools/check_problem.py` | 문제 패키지 점검 |
 | `tools/mutate.py` | 변이 생성기: 정답 코드에 실수를 한 군데씩 넣은 버그 생성, 버그별 fail_rate(난이도) 계산 |
