@@ -33,3 +33,17 @@ def test_bad_llm_response_is_safe(monkeypatch):
     monkeypatch.setattr(dg.llm, "generate_json", lambda *a, **k: LLMResponse(False, None, "x", 0.1, 0))
     d = dg.diagnose(p, "x", "1\n", "1\n", "2\n", "WA")
     assert d["type"] is None and d["explanation"] == ""
+
+
+def test_placeholder_answer_is_retried_then_dropped(monkeypatch):
+    """작은 모델이 형식 예시의 "..."를 그대로 베끼면 다시 요청하고, 그래도 같으면 빈 설명으로 둔다."""
+    p = load_problem("P00")
+    calls = []
+
+    def fake(*a, **k):
+        calls.append(1)
+        return LLMResponse(True, {"type": "INIT", "line": 6, "explanation": "...", "fix_hint": "..."}, "", 0.1, 5)
+    monkeypatch.setattr(dg.llm, "generate_json", fake)
+    d = dg.diagnose(p, "x", "2\n-1 -2\n", "-1\n", "0\n", "WA")
+    assert len(calls) == 2
+    assert d["explanation"] == "" and d["fix_hint"] == "" and d["type"] == "INIT"

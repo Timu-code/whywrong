@@ -13,7 +13,7 @@ import re
 from . import llm
 from .problem import Problem
 
-PROMPT_VERSION = "diag_v1"
+PROMPT_VERSION = "diag_v2"   # v1은 예시 JSON의 "..."를 작은 모델이 그대로 베껴 씀 (11/21 조원 PC에서 발견)
 TYPES = ("BOUND", "INIT", "CASE", "LOGIC", "TLE", "RTE", "IO")
 _RTE_ERRORS = ("IndexError", "KeyError", "RecursionError", "ZeroDivisionError", "ValueError",
                "TypeError", "AttributeError", "UnboundLocalError", "NameError", "MemoryError")
@@ -30,6 +30,12 @@ def rule_type(fail_status: str, expected: str, actual: str) -> str | None:
         if expected.split() == actual.split() and expected.strip() != actual.strip():
             return "IO"
     return None
+
+
+def _is_placeholder(text: str) -> bool:
+    """'...', '<...>', 빈 문자열처럼 내용이 없는 답인지."""
+    t = (text or "").strip()
+    return not t.replace(".", "").replace("…", "").strip() or t.startswith("<") or "반드시 한국어로" in t
 
 
 def _numbered(code: str) -> str:
@@ -53,8 +59,13 @@ def diagnose(problem: Problem, code: str, cex_input: str, expected: str, actual:
     prompt = llm.render_prompt(PROMPT_VERSION, problem=problem.summary, code=_numbered(code),
                                input=_clip(cex_input), expected=_clip(expected), actual=_clip(actual),
                                status=fail_status, rule_hint=hint)
-    r = llm.generate_json(prompt, model=model, prompt_version=PROMPT_VERSION, temperature=0.2, num_predict=400)
-    out["llm_time"] = round(r.elapsed, 3)
+    r = None
+    for attempt in range(2):            # 내용 없는 답("...")이면 한 번 다시 요청
+        r = llm.generate_json(prompt, model=model, prompt_version=PROMPT_VERSION, temperature=0.2 + 0.3 * attempt,
+                              seed=attempt, num_predict=400)
+        out["llm_time"] = round(out["llm_time"] + r.elapsed, 3)
+        if r.ok and not _is_placeholder(str(r.data.get("explanation", ""))):
+            break
     if r.ok:
         t = str(r.data.get("type", "")).upper().strip()
         out["llm_type"] = t if t in TYPES else None
@@ -63,7 +74,8 @@ def diagnose(problem: Problem, code: str, cex_input: str, expected: str, actual:
             m = re.search(r"\d+", line)
             line = int(m.group()) if m else None
         out["line"] = line if isinstance(line, int) and line > 0 else None
-        out["explanation"] = str(r.data.get("explanation", "")).strip()
-        out["fix_hint"] = str(r.data.get("fix_hint", "")).strip()
+        exp, hint = str(r.data.get("explanation", "")).strip(), str(r.data.get("fix_hint", "")).strip()
+        out["explanation"] = "" if _is_placeholder(exp) else exp
+        out["fix_hint"] = "" if _is_placeholder(hint) else hint
     out["type"] = rt or out["llm_type"]
     return out
