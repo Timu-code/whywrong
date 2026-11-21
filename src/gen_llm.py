@@ -12,7 +12,7 @@ from . import llm
 from .gen_basic import gen_edge, gen_random
 from .problem import Problem
 
-PROMPT_VERSION = "gen_v1"
+DEFAULT_PROMPT = "gen_v2"
 CANDIDATES_PER_ROUND = 5
 
 
@@ -22,6 +22,7 @@ class Context:
     bug_code: str = ""
     model: str = llm.DEFAULT_MODEL
     max_rounds: int = 3
+    prompt_version: str = DEFAULT_PROMPT
     history: list = field(default_factory=list)   # [(입력, "invalid"|"pass", 이유)]
     source: str = ""                               # 지금 내보내는 후보의 출처: llm | edge | random
     llm_calls: int = 0
@@ -59,8 +60,9 @@ def _feedback(history: list) -> str:
 
 
 def build_prompt(problem: Problem, ctx: Context) -> str:
-    return llm.render_prompt(PROMPT_VERSION, problem=problem.summary, input_format=problem.input_format,
-                             code=ctx.bug_code, feedback=_feedback(ctx.history))
+    return llm.render_prompt(ctx.prompt_version, problem=problem.summary, input_format=problem.input_format,
+                             example=problem.example_input.strip(), code=ctx.bug_code,
+                             feedback=_feedback(ctx.history))
 
 
 def gen_llm(problem: Problem, budget: int, seed: int = 0, ctx: Context | None = None) -> Iterator[str]:
@@ -73,7 +75,7 @@ def gen_llm(problem: Problem, budget: int, seed: int = 0, ctx: Context | None = 
             return
         resp = None
         for attempt in range(2):                 # 파싱 실패 시 같은 라운드 1회 재시도
-            r = llm.generate_json(build_prompt(problem, ctx), model=ctx.model, prompt_version=PROMPT_VERSION,
+            r = llm.generate_json(build_prompt(problem, ctx), model=ctx.model, prompt_version=ctx.prompt_version,
                                   seed=seed * 1000 + rnd * 10 + attempt)
             ctx.llm_calls += 1
             ctx.llm_time += r.elapsed
@@ -113,5 +115,17 @@ def gen_hybrid(problem: Problem, budget: int, seed: int = 0, ctx: Context | None
         ctx.source = "edge"
         yield cand
     for cand in gen_random(problem, rest - n_edge, seed):
+        ctx.source = "random"
+        yield cand
+
+
+def gen_llm_random(problem: Problem, budget: int, seed: int = 0, ctx: Context | None = None) -> Iterator[str]:
+    """전문가 생성기(edge) 없이: llm 후보를 최대 budget/4개 먼저, 나머지는 random."""
+    ctx = ctx or Context()
+    used = 0
+    for cand in gen_llm(problem, max(1, budget // 4), seed, ctx):
+        yield cand
+        used += 1
+    for cand in gen_random(problem, budget - used, seed):
         ctx.source = "random"
         yield cand

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ p.id }} 반례 찾기{% endblock %}
+{% block content %}
+{# TODO(C): 왼쪽 문제 요약 / 오른쪽 코드 입력처럼 두 칸 배치 #}
+<h1>{{ p.id }}. {{ p.title }}</h1>
+<details open><summary>문제 요약</summary><pre class="summary">{{ p.summary }}</pre></details>
+<form method="post" action="{{ url_for('api_submit') }}">
+  <input type="hidden" name="problem_id" value="{{ p.id }}">
+  <label>틀린 코드 (Python)</label>
+  <textarea name="code" rows="18" required placeholder="여기에 코드를 붙여넣으세요"></textarea>
+  <div class="row">
+    <label>방법 <select name="method">{% for m in METHODS %}<option>{{ m }}</option>{% endfor %}</select></label>
+    <label>모델 <select name="model">{% for m in MODELS %}<option {% if '1.5b' in m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+    <button type="submit">반례 찾기</button>
+  </div>
+</form>
+{% endblock %}

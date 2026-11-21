@@ -1,0 +1,20 @@
+/* 기본 스타일 (임시). TODO(C): 색·글꼴·배치 디자인 */
+body { font-family: "Malgun Gothic", sans-serif; margin: 0; color: #222; background: #fafafa; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 10px 24px; background: #263238; }
+.top a { color: #fff; text-decoration: none; margin-left: 16px; }
+.logo { font-weight: bold; font-size: 18px; margin-left: 0 !important; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px 24px; }
+pre { background: #fff; border: 1px solid #ddd; padding: 10px; overflow: auto; white-space: pre-wrap; }
+textarea { width: 100%; font-family: Consolas, monospace; font-size: 14px; }
+.row { display: flex; gap: 12px; align-items: center; margin: 10px 0; }
+button { padding: 8px 18px; font-size: 15px; cursor: pointer; }
+button.secondary { background: #eee; }
+.progress { position: relative; height: 26px; background: #eee; margin: 12px 0; }
+#bar { height: 100%; width: 0; background: #64b5f6; transition: width .3s; }
+#ptext { position: absolute; left: 10px; top: 4px; font-size: 14px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.diag { background: #fff8e1; padding: 8px 14px; margin-top: 10px; }
+.hint { color: #555; }
+.error { color: #b71c1c; }
+.meta { color: #777; font-size: 13px; }
+table { border-collapse: collapse; width: 100%; } td, th { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; }

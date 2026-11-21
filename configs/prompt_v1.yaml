@@ -1,0 +1,12 @@
+# 프롬프트 비교: 예비 실험과 같은 보통·어려움 버그, llm 방법만
+name: prompt_v1
+problems: all
+bug_sources: [repro, mut]
+difficulty: [medium, hard]
+methods: [llm]
+models: [qwen2.5-coder:3b]
+seeds: [0]
+budget: 200
+time_budget: 60
+max_rounds: 3
+prompt: gen_v1

@@ -8,24 +8,27 @@
 
 | 단계 | 내용 |
 |---|---|
-| 후보 생성 | 무작위(`random`), 경계값(`edge`), LLM 표적 입력(`llm`), 결합(`hybrid`) |
+| 후보 생성 | 무작위(`random`), 경계값(`edge`), LLM 표적 입력(`llm`), 결합(`llm_random`, `hybrid`) |
 | 입력 검증 | 문제별 `validate.py`로 제약 위반 입력 제거 |
 | 차분 실행 | 오답 코드 vs 정답 코드. 출력 다름(WA), 시간 초과(TLE), 런타임 에러(RE)를 반례로 판정 |
 | 최소화 | 여전히 실패하는 가장 작은 입력을 탐색 |
 | 원인 진단 | 실패 유형·반례 특징 규칙 + LLM 설명 |
 
-진행 상황: 무작위·경계값 방법, 입력 검증, 차분 실행, LLM 클라이언트 완료. `llm`·`hybrid` 방법, 최소화, 원인 진단, 웹은 개발 중.
+진행 상황: 5가지 방법, 입력 검증, 차분 실행, 최소화, 원인 진단, 실험 하네스, 웹(Flask + SQLite) 동작. 본 실험 전.
 
 **방법 비교**
 
-| 이름 | 입력 후보 |
-|---|---|
-| `random` | 문제 제약 안의 무작위 입력 |
-| `edge` | 작은 n·작은 값 범위(특수한 경우가 자주 나옴) 3 : 최대 크기·극단값 1 |
-| `llm` | LLM이 코드의 의심 지점을 짚고 그 지점을 드러낼 작은 입력을 제안 (예정) |
-| `hybrid` | `llm` 후보를 먼저 쓰고 남은 예산은 `edge` → `random` (예정) |
+문제별 경계값 생성기(`edge`)에는 문제를 아는 사람의 지식이 들어 있으므로, 그런 생성기가 **없는 경우**와 **있는 경우**로 나눠 비교한다.
 
-모든 방법은 같은 실행 예산(기본 200회 또는 60초)으로 비교한다.
+| 상황 | 이름 | 입력 후보 |
+|---|---|---|
+| 전문가 생성기 없음 | `random` | 문제 제약 안의 균일 무작위 입력 |
+| | `llm` | LLM이 코드의 의심 지점을 짚고 그 지점을 드러낼 작은 입력을 제안 (라운드당 5개, 최대 3라운드, 무효·통과 결과를 다음 라운드에 피드백) |
+| | `llm_random` | `llm` 후보를 예산의 1/4까지 먼저, 나머지는 `random` |
+| 전문가 생성기 있음 | `edge` | 작은 n·작은 값 범위(특수한 경우가 자주 나옴) 3 : 최대 크기·극단값 1 |
+| | `hybrid` | `llm` 후보를 먼저, 남은 예산은 `edge` → `random` |
+
+모든 방법은 같은 실행 예산(기본 200회 또는 실행 시간 60초, LLM 응답 시간은 제외)으로 비교한다.
 
 ## 설치
 
@@ -57,6 +60,15 @@ ollama pull qwen2.5-coder:7b
 # 반례 찾기
 python -m src.pipeline --problem P00 --code problems/P00_example/bugs/repro_01.py --method random
 python -m src.pipeline --problem P00 --code problems/P00_example/bugs/repro_02.py --method edge --budget 100 --seed 1
+
+# LLM 방법 + 최소화 + 원인 진단 (Ollama 실행 필요)
+python -m src.pipeline --problem P01 --code problems/P01_boj2559_window/bugs/repro_01.py --method hybrid --model qwen2.5-coder:3b --minimize --diagnose
+
+# 실험 배치 실행 (중단 후 같은 명령으로 이어서 실행)
+python eval/run_eval.py --config configs/smoke.yaml
+
+# 웹 (http://127.0.0.1:5000)
+python -m web.app
 
 # 문제 패키지 점검 (정답·브루트포스 일치, 생성기 출력 검증, 결정성, 시간, 라벨)
 python tools/check_problem.py --all
@@ -123,7 +135,15 @@ LLM 호출은 모두 `logs/llm_calls.jsonl`에 기록된다(프롬프트, 응답
 | `src/problem.py` | 문제 패키지 로더, 입력 생성·검증 |
 | `src/gen_basic.py` | `random`, `edge` 방법 |
 | `src/llm.py` | Ollama 클라이언트(JSON 모드), 프롬프트 템플릿, 호출 로그 |
-| `src/pipeline.py` | `find_counterexample()`, CLI |
+| `src/gen_llm.py` | `llm`, `llm_random`, `hybrid` 방법 (LLM 후보 생성, 결과 피드백) |
+| `src/judge.py` | 입력 하나에 대한 판정 (WA/TLE/RE, TLE 재확인), 정답 출력 캐시 |
+| `src/minimize.py` | 반례 최소화 |
+| `src/diagnose.py` | 원인 진단 (규칙 + LLM 설명) |
+| `src/pipeline.py` | `find_counterexample()`, `explain()`(웹용), CLI |
+| `eval/run_eval.py` | 설정 파일대로 실험 배치 실행 → `results/raw/*.jsonl` |
+| `configs/` | 실험 설정 (`smoke`, `pilot_hard`, `prompt_v1`/`v2` …) |
+| `web/` | Flask 웹: `app.py`(화면·API), `models.py`(SQLite 테이블), `jobs.py`(백그라운드 작업), `templates/`, `static/` |
+| `docs/user_study_kit/` | 사용자 실험 배정표 등 |
 | `prompts/` | LLM 프롬프트 (버전별 파일) |
 | `tools/check_problem.py` | 문제 패키지 점검 |
 | `tools/mutate.py` | 변이 생성기: 정답 코드에 실수를 한 군데씩 넣은 버그 생성, 버그별 fail_rate(난이도) 계산 |

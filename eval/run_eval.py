@@ -20,6 +20,7 @@
     budget: 200
     time_budget: 60
     max_rounds: 3
+    prompt: gen_v2                # LLM 프롬프트 버전 (prompts/<이름>.txt)
 """
 from __future__ import annotations
 
@@ -136,7 +137,8 @@ def main(argv=None) -> int:
         try:
             rec = find_counterexample(p, os.path.join(p.bugs_dir, bug), method=method,
                                       budget=cfg.get("budget", 200), seed=seed, model=model,
-                                      time_budget=cfg.get("time_budget", 60), max_rounds=cfg.get("max_rounds", 3))
+                                      time_budget=cfg.get("time_budget", 60), max_rounds=cfg.get("max_rounds", 3),
+                                      prompt=cfg.get("prompt", "gen_v2"))
             error = ""
         except LLMUnavailable as e:
             print(f"\n중단: {e}\n같은 명령을 다시 실행하면 여기서부터 이어서 돕니다.", flush=True)

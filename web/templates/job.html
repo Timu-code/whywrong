@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}작업 {{ job.id }}{% endblock %}
+{% block content %}
+<h1>{{ sub.problem_id }} 반례 찾기 <small>({{ sub.method }}{% if sub.model %}, {{ sub.model }}{% endif %})</small></h1>
+{% include "_result.html" %}
+<details><summary>제출한 코드</summary><pre>{{ sub.code }}</pre></details>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='job.js') }}"></script>
+<script>pollJob({{ job.id }});</script>
+{% endblock %}

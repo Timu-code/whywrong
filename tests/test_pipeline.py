@@ -31,11 +31,12 @@ def test_record_keys():
 
 def test_tle_is_rechecked_before_reporting(monkeypatch):
     """첫 실행이 TLE여도 재확인에서 정상이면 반례로 보고하지 않는다 (CPU 부하로 인한 거짓 양성 방지)."""
+    import src.judge as jd
     import src.pipeline as pl
     from src.runner import Result
 
     p = load_problem("P00")
-    real_run = pl.run
+    real_run = jd.run
     calls = {"n": 0}
 
     def flaky_run(code_path, inp, time_limit=2.0):
@@ -44,7 +45,17 @@ def test_tle_is_rechecked_before_reporting(monkeypatch):
             return Result("TLE", "", "", time_limit)
         return real_run(code_path, inp, time_limit)
 
-    monkeypatch.setattr(pl, "run", flaky_run)
+    monkeypatch.setattr(jd, "run", flaky_run)
     rec = pl.find_counterexample(p, p.solution, method="random", budget=5, seed=0)
     assert rec["found"] is False
     assert rec.get("tle_rechecks") == 1
+
+
+def test_minimize_shrinks_counterexample():
+    p = load_problem("P01")
+    rec = find_counterexample(p, os.path.join(p.bugs_dir, "repro_01.py"), method="random", budget=100,
+                              seed=0, do_minimize=True)
+    assert rec["found"]
+    assert rec["cex_size_min"] <= rec["cex_size_raw"]
+    from src.judge import judge
+    assert judge(p, os.path.join(p.bugs_dir, "repro_01.py"), rec["cex_input"]).fail   # 최소 반례도 여전히 틀림

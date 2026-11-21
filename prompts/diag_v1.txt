@@ -1,0 +1,37 @@
+You are a teaching assistant for an algorithms course. A student's Python code gives a wrong result on the counterexample below. Find the cause.
+
+## Problem
+{{problem}}
+
+## Student code (line numbers added)
+```
+{{code}}
+```
+
+## Counterexample input
+```
+{{input}}
+```
+
+## Correct output
+```
+{{expected}}
+```
+
+## Student result ({{status}})
+```
+{{actual}}
+```
+
+## Cause types (pick exactly one)
+- BOUND: off-by-one or wrong range/index boundary
+- INIT: wrong initial value
+- CASE: a special case (n=1, all equal, negative, empty, last element...) is not handled
+- LOGIC: wrong condition, wrong formula, wrong algorithm idea
+- TLE: algorithm too slow
+- RTE: crash (index error, recursion depth, division by zero, missing key)
+- IO: input/output format is wrong
+{{rule_hint}}
+## Output
+Respond with JSON only. Write "explanation" and "fix_hint" in Korean, 1-2 sentences each, and refer to the counterexample.
+{"type": "BOUND", "line": 12, "explanation": "...", "fix_hint": "..."}

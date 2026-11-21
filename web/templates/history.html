@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+{# TODO(C): 표 디자인 #}
+<h1>제출 기록</h1>
+<table>
+  <tr><th>#</th><th>시각</th><th>문제</th><th>방법</th><th>상태</th><th>결과</th><th>원인</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td><a href="{{ url_for('job_page', job_id=r.job.id) }}">{{ r.s.id }}</a></td>
+    <td>{{ r.s.created_at.strftime('%m-%d %H:%M') }}</td><td>{{ r.s.problem_id }}</td>
+    <td>{{ r.s.method }}</td><td>{{ r.job.status }}</td>
+    <td>{% if r.found %}반례 ({{ r.fail }}){% elif r.found == false %}못 찾음{% endif %}</td>
+    <td>{{ TYPE_KO.get(r.type or '', '') }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

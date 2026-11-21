@@ -57,6 +57,20 @@ class Problem:
     def bugs_dir(self) -> str:
         return self.file("bugs")
 
+    @property
+    def example_input(self) -> str:
+        """problem.md의 '## 예제' 아래 첫 번째 코드 블록(예제 입력). 없으면 빈 문자열."""
+        text = self.summary
+        i = text.find("## 예제")
+        if i < 0:
+            return ""
+        j = text.find("```", i)
+        if j < 0:
+            return ""
+        k = text.find("```", j + 3)
+        block = text[j + 3:k] if k > 0 else ""
+        return block.split("\n", 1)[1] if "\n" in block else ""
+
 
 def _problem_dirs() -> list[str]:
     if not os.path.isdir(PROBLEMS_DIR):

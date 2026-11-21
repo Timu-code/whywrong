@@ -5,7 +5,7 @@ import src.llm as llm
 
 
 def test_render_prompt_fills_placeholders():
-    text = llm.render_prompt("gen_v1", problem="P", input_format="F", code="print(1)", feedback="")
+    text = llm.render_prompt("gen_v2", problem="P", input_format="F", example="1", code="print(1)", feedback="")
     assert "{{" not in text
     assert "print(1)" in text
 
