@@ -1,0 +1,11 @@
+# 실험 ③ 모델 크기: 1.5B, 평가 버그 전체, LLM 방법 2개, 시드 1개 (3B는 exp_main 결과 사용)
+name: exp_model_1_5b
+problems: all
+bug_sources: [repro, mut]
+methods: [llm, hybrid]
+models: [qwen2.5-coder:1.5b]
+seeds: [0]
+budget: 200
+time_budget: 60
+max_rounds: 3
+prompt: gen_v2

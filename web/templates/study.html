@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}과제 {{ order }}/{{ total }}{% endblock %}
 {% block content %}
-{# 사용자 실험 화면. 시간은 서버가 기록하므로 타이머를 보여 주지 않는다. TODO(C): 디자인 #}
+{# 사용자 실험 화면. 시간은 서버가 기록하므로 타이머를 보여 주지 않는다. TODO: 디자인 #}
 <h1>과제 {{ order }} / {{ total }} — {{ p.title }}</h1>
 <p class="cond">{% if task.condition == 'tool' %}이 과제에서는 <b>도구를 사용할 수 있습니다.</b>{% else %}이 과제는 <b>도구 없이</b> 풀어 주세요.{% endif %}</p>
 <details open><summary>문제 요약</summary><pre class="summary">{{ p.summary }}</pre></details>

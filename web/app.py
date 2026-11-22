@@ -1,7 +1,6 @@
 """WhyWrong 웹 서버 (Flask + SQLite).
 
 실행:  python -m web.app   →  http://127.0.0.1:5000
-화면(templates/, static/)은 조원 C가 꾸미고, 이 파일·models.py·jobs.py는 리더가 관리한다.
 
 화면
   /                         문제 목록

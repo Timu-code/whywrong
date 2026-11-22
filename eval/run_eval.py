@@ -21,6 +21,8 @@
     time_budget: 60
     max_rounds: 3
     prompt: gen_v2                # LLM 프롬프트 버전 (prompts/<이름>.txt)
+    sample: 15                    # (선택) 고른 버그 중 무작위로 N개만
+    sample_seed: 0
 """
 from __future__ import annotations
 
@@ -81,6 +83,10 @@ def select_bugs(cfg: dict) -> list[tuple]:
             rows.sort(key=lambda r: (r["source"] != "repro", r["file"]))
             rows = rows[:per]
         out += [(p, r["file"], r) for r in rows]
+    if cfg.get("sample"):
+        import random as _random
+        rng = _random.Random(cfg.get("sample_seed", 0))
+        out = sorted(rng.sample(out, min(cfg["sample"], len(out))), key=lambda x: (x[0].id, x[1]))
     return out
 
 

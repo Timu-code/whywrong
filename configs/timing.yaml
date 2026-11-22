@@ -1,0 +1,13 @@
+# 시간 측정: 전체 평가 버그에서 무작위 15개, 본 실험과 같은 5가지 방법 (3B, 시드 1개)
+name: timing
+problems: all
+bug_sources: [repro, mut]
+sample: 15
+sample_seed: 1
+methods: [random, edge, llm, llm_random, hybrid]
+models: [qwen2.5-coder:3b]
+seeds: [0]
+budget: 200
+time_budget: 60
+max_rounds: 3
+prompt: gen_v2

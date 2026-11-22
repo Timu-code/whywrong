@@ -155,5 +155,4 @@ LLM 호출은 모두 `logs/llm_calls.jsonl`에 기록된다(프롬프트, 응답
 | `tools/batch_harness.py` | 한 프로세스에서 여러 입력을 연달아 실행 (변이 평가용) |
 | `tools/bench_llm.py` | 로컬 LLM 속도·형식 준수 측정 |
 | `docs/interfaces.md` | 문제 패키지·결과 기록·API 형식 |
-| `docs/hw_bench.md` | PC별 실행·LLM 속도 측정 결과 |
 | `tests/` | 실행기·로더·생성 방법·파이프라인·LLM 클라이언트 테스트, `-m slow`: 모든 문제·버그 실제 실행 |

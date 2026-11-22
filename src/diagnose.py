@@ -13,7 +13,7 @@ import re
 from . import llm
 from .problem import Problem
 
-PROMPT_VERSION = "diag_v2"   # v1은 예시 JSON의 "..."를 작은 모델이 그대로 베껴 씀 (11/21 조원 PC에서 발견)
+PROMPT_VERSION = "diag_v2"   # v1은 예시 JSON의 "..."를 작은 모델이 그대로 베껴 씀
 TYPES = ("BOUND", "INIT", "CASE", "LOGIC", "TLE", "RTE", "IO")
 _RTE_ERRORS = ("IndexError", "KeyError", "RecursionError", "ZeroDivisionError", "ValueError",
                "TypeError", "AttributeError", "UnboundLocalError", "NameError", "MemoryError")

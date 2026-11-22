@@ -1,4 +1,4 @@
-/* 기본 스타일 (임시). TODO(C): 색·글꼴·배치 디자인 */
+/* 기본 스타일 (임시). TODO: 색·글꼴·배치 디자인 */
 body { font-family: "Malgun Gothic", sans-serif; margin: 0; color: #222; background: #fafafa; }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 10px 24px; background: #263238; }
 .top a { color: #fff; text-decoration: none; margin-left: 16px; }

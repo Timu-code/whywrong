@@ -1,0 +1,11 @@
+# 본 실험 (실험 ①·②): 평가 버그 전체 × 5가지 방법 × 시드 3개, 3B
+name: exp_main
+problems: all
+bug_sources: [repro, mut]
+methods: [random, edge, llm, llm_random, hybrid]
+models: [qwen2.5-coder:3b]
+seeds: [0, 1, 2]
+budget: 200
+time_budget: 60
+max_rounds: 3
+prompt: gen_v2

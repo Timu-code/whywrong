@@ -1,0 +1,13 @@
+# 실험 ③ 모델 크기: 7B, 무작위 표본 30개, LLM 방법 2개, 시드 1개 (같은 표본으로 3B·1.5B와 비교)
+name: exp_model_7b
+problems: all
+bug_sources: [repro, mut]
+sample: 30
+sample_seed: 7
+methods: [llm, hybrid]
+models: [qwen2.5-coder:7b]
+seeds: [0]
+budget: 200
+time_budget: 60
+max_rounds: 3
+prompt: gen_v2

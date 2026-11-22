@@ -1,4 +1,4 @@
-"""로컬 LLM 속도·형식 준수 측정 (docs/hw_bench.md 기록용).
+"""로컬 LLM 속도·형식 준수 측정.
 
 사용:
     python tools/bench_llm.py --models qwen2.5-coder:1.5b qwen2.5-coder:3b --runs 3
