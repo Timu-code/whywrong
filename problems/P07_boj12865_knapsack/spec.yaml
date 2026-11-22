@@ -1,5 +1,5 @@
 id: P07
-title: 평범한 배낭 (0/1 배낭 DP)
+title: 평범한 배낭
 source: "백준 12865"
 tags: [dp, knapsack]
 time_limit: 3.0

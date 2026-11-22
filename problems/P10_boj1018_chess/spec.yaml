@@ -1,5 +1,5 @@
 id: P10
-title: 체스판 다시 칠하기 (브루트포스)
+title: 체스판 다시 칠하기
 source: "백준 1018"
 tags: [brute_force, implementation]
 time_limit: 2.0

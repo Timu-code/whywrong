@@ -4,7 +4,8 @@
 <h1>{{ sub.problem_id }}. {{ title }}</h1>
 <p class="lead">{{ METHOD_KO.get(sub.method, sub.method)|replace(' (추천)', '') }} · {{ LANGS.get(sub.lang or 'python', LANGS['python']).name }}{% if sub.model %} · AI 모델 {{ sub.model.split(':')[-1] }}{% endif %}</p>
 {% include "_result.html" %}
-<details><summary>제출한 코드 보기</summary><pre>{{ sub.code }}</pre></details>
+<details id="code-box"><summary>제출한 코드 보기</summary><pre class="numbered" id="sub-code">{% for line in sub.code.splitlines() %}<span class="ln">{{ line }}</span>
+{% endfor %}</pre></details>
 <p><a href="{{ url_for('submit_page', pid=sub.problem_id) }}">{{ sub.problem_id }} 문제로 돌아가 다시 찾기</a></p>
 {% endblock %}
 {% block scripts %}

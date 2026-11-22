@@ -1,5 +1,5 @@
 id: P03
-title: 랜선 자르기 (매개변수 탐색)
+title: 랜선 자르기
 source: "백준 1654"
 tags: [binary_search, parametric_search]
 time_limit: 2.0

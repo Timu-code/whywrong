@@ -26,6 +26,18 @@ function markWrongLines(expected, actual) {
   });
 }
 
+// 원인 진단이 가리킨 줄을 코드에서 표시한다 (결과 화면의 제출 코드, 사용자 실험의 과제 코드).
+function markLine(n) {
+  const pre = document.getElementById("sub-code") || document.getElementById("code");
+  if (!pre || !n) return;
+  pre.querySelectorAll(".ln.hit").forEach(el => el.classList.remove("hit"));
+  const line = pre.querySelectorAll(".ln")[n - 1];
+  if (!line) return;
+  line.classList.add("hit");
+  const box = document.getElementById("code-box");
+  if (box) box.open = true;
+}
+
 function showResult(r) {
   document.getElementById("progress").hidden = true;
   const box = document.getElementById("result");
@@ -67,6 +79,13 @@ function showResult(r) {
       const p2 = withCode(document.createElement("p"), r.fix_hint ? `고치는 방법: ${r.fix_hint}` : "");
       p2.className = "hint";
       diag.append(h, p1, p2);
+      markLine(r.diag_line);
+      if (r.diag_line && (document.getElementById("sub-code") || document.getElementById("code"))) {
+        const p3 = document.createElement("p");
+        p3.className = "hint";
+        p3.textContent = `AI가 지목한 ${r.diag_line}행을 코드에 표시했습니다. AI의 판단이라 틀릴 수 있습니다.`;
+        diag.append(p3);
+      }
     }
   }
   const llm = r.llm_calls ? ` · AI 호출 ${r.llm_calls}회, 버려진 AI 입력 ${r.invalid}개` : "";
@@ -84,6 +103,7 @@ function pollJob(jobId, onDone) {
   document.getElementById("progress").hidden = false;
   document.getElementById("result").hidden = true;
   document.getElementById("error").hidden = true;
+  const t0 = Date.now();
   const timer = setInterval(async () => {
     let j;
     try {
@@ -106,9 +126,10 @@ function pollJob(jobId, onDone) {
     } else {
       bar.style.width = (j.stage && j.stage !== "search" ? 100 : (j.total ? Math.round(100 * j.done / j.total) : 0)) + "%";
       const STAGE = {minimize: "반례를 찾았습니다. 더 작은 입력으로 줄이는 중",
-                     diagnose: "반례를 찾았습니다. AI가 원인을 진단하는 중 (10초~1분)"};
-      setText("ptext", j.status === "queued" ? "앞선 작업을 기다리는 중"
-        : STAGE[j.stage] || (j.done ? `입력 ${j.done} / ${j.total}개 확인 중` : "AI가 입력을 만드는 중"));
+                     diagnose: "반례를 찾았습니다. AI가 원인을 진단하는 중 (1분 정도 걸릴 수 있음)"};
+      const sec = ` · ${Math.round((Date.now() - t0) / 1000)}초`;
+      setText("ptext", (j.status === "queued" ? "앞선 작업을 기다리는 중"
+        : STAGE[j.stage] || (j.done ? `입력 ${j.done} / ${j.total}개 확인 중` : "AI가 입력을 만드는 중")) + sec);
     }
   }, 1000);
 }

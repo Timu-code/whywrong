@@ -1,5 +1,5 @@
 id: P01
-title: 수열 (연속 K일 합의 최댓값)
+title: 수열
 source: "백준 2559"
 tags: [prefix_sum, sliding_window, two_pointer]
 time_limit: 2.0

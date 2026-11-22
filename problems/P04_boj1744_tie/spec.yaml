@@ -1,5 +1,5 @@
 id: P04
-title: 수 묶기 (그리디)
+title: 수 묶기
 source: "백준 1744"
 tags: [greedy, sorting, case_analysis]
 time_limit: 2.0

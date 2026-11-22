@@ -10,7 +10,7 @@
 <body>
   <header class="top">
     <a href="{{ url_for('index') }}" class="logo">WhyWrong<small>반례 탐정</small></a>
-    <nav><a href="{{ url_for('index') }}">문제</a><a href="{{ url_for('history') }}">기록</a></nav>
+    <nav>{% set ep = request.endpoint %}<a href="{{ url_for('index') }}" {% if ep in ('index', 'submit_page') %}aria-current="page"{% endif %}>문제</a><a href="{{ url_for('history') }}" {% if ep == 'history' %}aria-current="page"{% endif %}>기록</a></nav>
   </header>
   <main>{% block content %}{% endblock %}</main>
   {% block scripts %}{% endblock %}

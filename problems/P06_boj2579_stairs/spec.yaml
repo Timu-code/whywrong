@@ -1,5 +1,5 @@
 id: P06
-title: 계단 오르기 (DP)
+title: 계단 오르기
 source: "백준 2579"
 tags: [dp]
 time_limit: 2.0

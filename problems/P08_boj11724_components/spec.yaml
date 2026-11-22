@@ -1,5 +1,5 @@
 id: P08
-title: 연결 요소의 개수 (DFS/BFS)
+title: 연결 요소의 개수
 source: "백준 11724"
 tags: [graph, dfs, bfs]
 time_limit: 2.0

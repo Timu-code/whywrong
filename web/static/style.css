@@ -46,6 +46,7 @@ a:hover { text-decoration-thickness: 2px; }
 .logo small { margin-left: 8px; font-size: 14px; font-weight: 500; color: var(--ink-soft); }
 .top nav a { margin-left: 20px; color: var(--ink); text-decoration: none; font-weight: 600; }
 .top nav a:hover { color: var(--blue); }
+.top nav a[aria-current="page"] { text-decoration: underline wavy var(--pen); text-underline-offset: 6px; }
 
 main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
 
@@ -53,6 +54,7 @@ h1 { font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 8p
 h2 { font-size: 22px; margin: 28px 0 12px; }
 h3 { font-size: 16px; margin: 0 0 8px; }
 .lead { color: var(--ink-soft); margin: 0 0 28px; max-width: 62ch; }
+.source { color: var(--ink-soft); font-size: 14px; margin: 0 0 16px; }
 
 /* 종이 한 장 */
 .sheet {
@@ -133,7 +135,7 @@ button.copy { padding: 2px 10px; font-size: 13px; font-weight: 600; color: var(-
 .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .cols .sheet { padding: 14px 16px; }
 /* 시간 초과 반례는 수만 개 값이라 칸 안에서 스크롤 */
-.cols pre { max-height: 320px; overflow: auto; }
+.cols pre { max-height: 320px; overflow: auto; padding-bottom: 10px; }   /* 아래 여백: 물결 밑줄이 잘리지 않게 */
 .cols .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .cols .head h3 { margin: 0; color: var(--ink-soft); font-size: 14px; }
 .cols .actual { border-color: var(--pen); }
@@ -176,6 +178,9 @@ pre.numbered .ln::before {
   text-align: right; color: var(--ink-soft); border-right: 2px solid var(--margin-line);
   user-select: none;
 }
+/* 원인 진단이 가리킨 줄: 빨간 펜으로 표시 */
+pre.numbered .ln.hit { display: inline-block; width: 100%; background: #fdecec; }
+pre.numbered .ln.hit::before { color: var(--pen); font-weight: 700; border-right-color: var(--pen); }
 
 @media (max-width: 820px) {
   .split, .cols { grid-template-columns: 1fr; }

@@ -1,5 +1,5 @@
 id: P05
-title: 프린터 큐 (큐 시뮬레이션)
+title: 프린터 큐
 source: "백준 1966"
 tags: [queue, simulation]
 time_limit: 2.0

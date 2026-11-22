@@ -27,12 +27,12 @@ PYTHON_FLAGS = ["-I", "-S"]
 # 제출 코드 언어 (웹 확장 기능. 실험은 Python만 쓴다). 확장자로 언어를 정한다.
 # slack: 시간 제한에 더해 주는 시작 시간(초). JVM·Node는 프로그램 시작만 수백 ms가 걸린다.
 LANGS = {
-    "python": {"label": "Python 3", "ext": ".py", "fence": "python", "name": "Python", "slack": 0.0},
-    "c": {"label": "C (gcc, C11)", "ext": ".c", "fence": "c", "name": "C", "slack": 0.0},
-    "cpp": {"label": "C++ (g++, C++17)", "ext": ".cpp", "fence": "cpp", "name": "C++", "slack": 0.0},
-    "java": {"label": "Java (클래스 이름 Main)", "ext": ".java", "fence": "java", "name": "Java", "slack": 1.0},
-    "js": {"label": "JavaScript (Node.js)", "ext": ".js", "fence": "javascript", "name": "JavaScript", "slack": 0.3},
-    "ts": {"label": "TypeScript (Node.js)", "ext": ".ts", "fence": "typescript", "name": "TypeScript", "slack": 0.5},
+    "python": {"note": "", "ext": ".py", "fence": "python", "name": "Python", "slack": 0.0},
+    "c": {"note": "gcc, C11로 컴파일합니다.", "ext": ".c", "fence": "c", "name": "C", "slack": 0.0},
+    "cpp": {"note": "g++, C++17로 컴파일합니다.", "ext": ".cpp", "fence": "cpp", "name": "C++", "slack": 0.0},
+    "java": {"note": "클래스 이름을 Main으로 써 주세요.","ext": ".java", "fence": "java", "name": "Java", "slack": 1.0},
+    "js": {"note": "Node.js로 실행합니다. 입력은 require(\"fs\").readFileSync(0)로 읽으세요.", "ext": ".js", "fence": "javascript", "name": "JavaScript", "slack": 0.3},
+    "ts": {"note": "Node.js로 바로 실행합니다 (타입은 검사하지 않음).", "ext": ".ts", "fence": "typescript", "name": "TypeScript", "slack": 0.5},
 }
 _EXT_LANG = {v["ext"]: k for k, v in LANGS.items()}
 _COMPILE_TIMEOUT = 60.0
@@ -86,7 +86,7 @@ def prepare(code_path: str) -> list[str]:
             with open(code_path, encoding="utf-8") as f:
                 src = f.read()
             if "class Main" not in src:
-                raise CompileError("Java는 백준처럼 public class Main 안에 작성해 주세요.")
+                raise CompileError("Java는 public class Main 안에 작성해 주세요.")
             main = os.path.join(out, "Main.java")      # public class Main은 파일 이름이 Main.java여야 한다
             with open(main, "w", encoding="utf-8") as f:
                 f.write(src)

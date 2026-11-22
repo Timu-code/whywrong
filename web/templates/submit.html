@@ -2,6 +2,7 @@
 {% block title %}{{ p.id }} 반례 찾기{% endblock %}
 {% block content %}
 <h1>{{ p.id }}. {{ p.title }}</h1>
+{% if p.source_url %}<p class="source">출처: <a href="{{ p.source_url }}" target="_blank" rel="noopener">{{ p.source }}번</a> · 문제 설명은 원문을 요약한 것입니다.</p>{% endif %}
 {% if not ollama_ok %}<p class="error" role="alert">AI 모델(Ollama)이 꺼져 있습니다. 'AI'가 들어간 방법은 실패하고, 다른 방법도 원인 진단 없이 반례만 보여 줍니다. Ollama 앱을 켜고 새로고침하세요.</p>{% endif %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <div class="split">
@@ -13,10 +14,10 @@
     <div class="code-head">
       <label class="field" for="code">틀린 코드</label>
       <label class="inline">언어
-        <select name="lang" id="lang">{% for k in AVAILABLE_LANGS %}<option value="{{ k }}" {% if k == lang %}selected{% endif %}>{{ LANGS[k].label }}</option>{% endfor %}</select>
+        <select name="lang" id="lang">{% for k in AVAILABLE_LANGS %}<option value="{{ k }}" {% if k == lang %}selected{% endif %}>{{ LANGS[k].name }}</option>{% endfor %}</select>
       </label>
     </div>
-    <textarea id="code" name="code" class="code" rows="18" required spellcheck="false" placeholder="저지에서 틀렸습니다가 나온 코드를 그대로 붙여넣으세요">{{ code or '' }}</textarea>
+    <textarea id="code" name="code" class="code" rows="18" required spellcheck="false" placeholder="'틀렸습니다'를 받은 코드를 그대로 붙여넣으세요">{{ code or '' }}</textarea>
     <div class="controls">
       <label>찾는 방법
         <select name="method">{% for m in METHODS %}<option value="{{ m }}" {% if m == method %}selected{% endif %}>{{ METHOD_KO.get(m, m) }}</option>{% endfor %}</select>
@@ -26,7 +27,8 @@
       </label>
       <button type="submit">반례 찾기</button>
     </div>
-    <p class="hint">표준 입력으로 읽고 표준 출력으로 쓰는 백준 형식 코드를 넣으세요. AI 모델은 원인 진단에도 쓰입니다. AI를 쓰는 방법은 1~2분 걸릴 수 있습니다. 코드 칸에서 Ctrl+Enter로도 시작할 수 있습니다.</p>
+    <p class="hint" id="choice-hint" aria-live="polite"></p>
+    <p class="hint">코드는 표준 입력으로 읽고 표준 출력으로 써야 합니다. AI 모델은 원인 진단에도 쓰입니다. AI를 쓰는 방법은 1~2분 걸릴 수 있습니다. 코드 칸에서 Ctrl+Enter로도 시작할 수 있습니다.</p>
   </form>
 </div>
 {% endblock %}
@@ -48,6 +50,22 @@
     const b = form.querySelector("button[type=submit]");
     b.disabled = false; b.textContent = "반례 찾기";
   });
+  // 고른 언어·방법에 맞는 한 줄 설명
+  const LANG_NOTE = {{ LANGS|tojson }};
+  const METHOD_NOTE = {
+    hybrid: "AI가 코드를 보고 틀릴 만한 입력을 만들고, 이어서 문제별 경계값과 무작위 입력으로 찾습니다.",
+    llm_random: "AI가 만든 입력을 먼저 시도하고, 못 찾으면 무작위 입력으로 찾습니다.",
+    random: "규칙에 맞는 입력을 무작위로 만들어 빠르게 찾습니다. AI를 쓰지 않습니다.",
+    edge: "N이 최소·최대인 경우처럼 문제별로 틀리기 쉬운 경계값 입력으로 찾습니다. AI를 쓰지 않습니다.",
+    llm: "AI가 만든 입력만으로 찾습니다. 실험 비교용입니다.",
+  };
+  function showNote() {
+    const note = LANG_NOTE[form.elements.lang.value].note;
+    document.getElementById("choice-hint").textContent = METHOD_NOTE[form.elements.method.value] + (note ? " " + note : "");
+  }
+  form.elements.lang.addEventListener("change", showNote);
+  form.elements.method.addEventListener("change", showNote);
+  showNote();
   document.getElementById("code").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); }
   });

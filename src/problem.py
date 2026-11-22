@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import sys
 import threading
 from dataclasses import dataclass, field
@@ -52,6 +53,12 @@ class Problem:
     @property
     def validator(self) -> str:
         return self.file("validate.py")
+
+    @property
+    def source_url(self) -> str:
+        """source가 '백준 <번호>'이면 원문 문제 주소 (웹 화면의 출처 표시용). 아니면 빈 문자열."""
+        m = re.fullmatch(r"백준 (\d+)", self.source.strip())
+        return f"https://www.acmicpc.net/problem/{m.group(1)}" if m else ""
 
     @property
     def bugs_dir(self) -> str:
