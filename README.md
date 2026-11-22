@@ -71,6 +71,8 @@ python eval/run_eval.py --config configs/smoke.yaml
 python eval/diag_eval.py --model qwen2.5-coder:3b
 
 # 웹 (http://127.0.0.1:5000)
+# 제출 언어: Python, C(gcc), C++(g++), Java(javac, 클래스 이름 Main), JavaScript·TypeScript(Node 22.6 이상)
+# 컴파일러·런타임이 없는 언어는 선택지에서 자동으로 빠진다. 실험은 Python 버그만 사용한다.
 python -m web.app
 
 # 문제 패키지 점검 (정답·브루트포스 일치, 생성기 출력 검증, 결정성, 시간, 라벨)

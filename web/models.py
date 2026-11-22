@@ -12,12 +12,21 @@ def now():
     return dt.datetime.now()
 
 
+def add_missing_columns() -> None:
+    """create_all()은 이미 있는 테이블에 열을 추가하지 않으므로, 나중에 생긴 열을 직접 추가한다."""
+    cols = {c["name"] for c in db.inspect(db.engine).get_columns("submission")}
+    if "lang" not in cols:
+        with db.engine.begin() as conn:
+            conn.execute(db.text("ALTER TABLE submission ADD COLUMN lang VARCHAR(16) DEFAULT 'python'"))
+
+
 class Submission(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     problem_id = db.Column(db.String(16), nullable=False)
     code = db.Column(db.Text, nullable=False)
     method = db.Column(db.String(16), nullable=False)
     model = db.Column(db.String(64))
+    lang = db.Column(db.String(16), default="python")       # runner.LANGS 키
     source = db.Column(db.String(16), default="web")       # web | study
     subject = db.Column(db.String(32))                       # 사용자 실험에서 온 제출이면 피험자 ID
     created_at = db.Column(db.DateTime, default=now)

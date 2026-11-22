@@ -100,7 +100,8 @@ function pollJob(jobId, onDone) {
       document.getElementById("progress").hidden = true;
       const e = document.getElementById("error");
       e.hidden = false;
-      e.textContent = "반례를 찾지 못하고 멈췄습니다: " + j.message;
+      e.textContent = j.message.startsWith("컴파일") || j.message.startsWith("Java는") ? j.message
+        : "반례를 찾지 못하고 멈췄습니다: " + j.message;
       if (onDone) onDone(null);
     } else {
       bar.style.width = (j.stage && j.stage !== "search" ? 100 : (j.total ? Math.round(100 * j.done / j.total) : 0)) + "%";

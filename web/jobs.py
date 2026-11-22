@@ -31,6 +31,7 @@ def enqueue(app, job_id: int) -> None:
 
 def _loop(app) -> None:
     from src.llm import LLMUnavailable
+    from src.runner import CompileError
     from src.pipeline import explain   # 늦게 불러와 서버 시작을 빠르게
 
     while True:
@@ -54,10 +55,11 @@ def _loop(app) -> None:
                     db.session.commit()
 
             try:
-                rec = explain(sub.problem_id, sub.code, method=sub.method, model=sub.model, on_progress=progress)
+                rec = explain(sub.problem_id, sub.code, method=sub.method, model=sub.model, on_progress=progress,
+                              lang=sub.lang or "python")
                 job.result_json = json.dumps(rec, ensure_ascii=False, default=str)
                 job.status = "done"
-            except LLMUnavailable as e:             # 안내 문구가 이미 들어 있어 예외 이름은 뺀다
+            except (LLMUnavailable, CompileError) as e:   # 안내 문구가 이미 들어 있어 예외 이름은 뺀다
                 job.status, job.error = "error", str(e)[:1000]
             except Exception as e:  # noqa: BLE001 — 오류도 화면에 보여 준다
                 job.status, job.error = "error", f"{type(e).__name__}: {e}"[:1000]

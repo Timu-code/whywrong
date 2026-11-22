@@ -46,6 +46,7 @@ def render_prompt(name: str, **values) -> str:
     """prompts/<name>.txt 를 읽어 {{키}}를 값으로 바꾼다."""
     with open(os.path.join(PROMPTS_DIR, name + ".txt"), encoding="utf-8") as f:
         text = f.read()
+    values = {"lang": "Python", "lang_fence": "python", **values}   # 실험(Python)의 프롬프트 내용은 그대로
     for k, v in values.items():
         text = text.replace("{{" + k + "}}", str(v))
     return text

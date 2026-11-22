@@ -36,10 +36,11 @@ from markupsafe import Markup, escape  # noqa: E402
 from src.llm import is_available as llm_available  # noqa: E402
 from src.pipeline import TYPE_KO  # noqa: E402
 from src.problem import list_problems, load_problem  # noqa: E402
+from src.runner import LANGS, available_langs  # noqa: E402
 
 from . import jobs  # noqa: E402
 from .jobs import enqueue  # noqa: E402
-from .models import Job, StudySession, Submission, db, now  # noqa: E402
+from .models import Job, StudySession, Submission, add_missing_columns, db, now  # noqa: E402
 
 STUDY_KIT = os.path.join(ROOT, "docs", "user_study_kit")
 ASSIGNMENT = os.path.join(STUDY_KIT, "assignment.csv")
@@ -96,10 +97,14 @@ def create_app(db_url: str | None = None) -> Flask:
     app.add_template_filter(md_lite, "md")
     with app.app_context():
         db.create_all()
+        add_missing_columns()
+    # 이 PC에 컴파일러·런타임이 있는 언어만 고를 수 있게 한다 (서버 시작 때 한 번 확인)
+    langs = available_langs()
 
     @app.context_processor
     def _globals():
-        return {"TYPE_KO": TYPE_KO, "METHODS": METHODS, "METHOD_KO": METHOD_KO, "MODELS": MODELS}
+        return {"TYPE_KO": TYPE_KO, "METHODS": METHODS, "METHOD_KO": METHOD_KO, "MODELS": MODELS,
+                "LANGS": LANGS, "AVAILABLE_LANGS": langs}
 
     # ------------------------------------------------------------------ 화면
     @app.get("/")
@@ -174,6 +179,7 @@ def create_app(db_url: str | None = None) -> Flask:
         pid, code = d.get("problem_id", ""), d.get("code", "")
         method = d.get("method", "hybrid")
         model = d.get("model") or None          # AI를 안 쓰는 방법도 원인 진단에는 이 모델을 쓴다
+        lang = d.get("lang") or "python"
         try:
             p = load_problem(pid)
         except KeyError:
@@ -181,13 +187,14 @@ def create_app(db_url: str | None = None) -> Flask:
         err = ("코드가 비어 있습니다." if not code.strip()
                else f"코드가 너무 깁니다 ({len(code):,}자, 최대 {MAX_CODE:,}자)." if len(code) > MAX_CODE
                else f"지원하지 않는 방법: {method}" if method not in METHODS
-               else f"지원하지 않는 모델: {model}" if model and model not in MODELS else "")
+               else f"지원하지 않는 모델: {model}" if model and model not in MODELS
+               else f"이 PC에서 쓸 수 없는 언어: {lang}" if lang not in langs else "")
         if err:
             if request.is_json:
                 return jsonify({"error": err}), 400
             return render_template("submit.html", p=p, ollama_ok=llm_available(), error=err, code=code,
-                                   method=method, model=model), 400
-        sub = Submission(problem_id=pid, code=code, method=method, model=model,
+                                   method=method, model=model, lang=lang), 400
+        sub = Submission(problem_id=pid, code=code, method=method, model=model, lang=lang,
                          source=d.get("source", "web"), subject=d.get("subject"))
         db.session.add(sub)
         db.session.flush()

@@ -1,6 +1,6 @@
 """코드 실행과 출력 비교.
 
-run()      : 파이썬 코드 파일을 입력과 함께 실행해 상태(OK/TLE/RE)와 출력을 돌려준다.
+run()      : 코드 파일(Python, 웹에서는 C/C++/Java/JS/TS도)을 입력과 함께 실행해 상태(OK/TLE/RE)와 출력을 돌려준다.
 same_output(): 두 출력이 같은지 비교한다(끝 공백·끝 빈 줄 무시, 실수 허용 오차 비교 지원).
 OutputCache: (문제 id, 입력) → 정답 코드 출력 캐시. 같은 입력으로 정답 코드를 다시 돌리지 않는다.
 """
@@ -24,6 +24,90 @@ _WORKDIR = tempfile.mkdtemp(prefix="whywrong_run_")
 PYTHON = getattr(sys, "_base_executable", None) or sys.executable
 PYTHON_FLAGS = ["-I", "-S"]
 
+# 제출 코드 언어 (웹 확장 기능. 실험은 Python만 쓴다). 확장자로 언어를 정한다.
+# slack: 시간 제한에 더해 주는 시작 시간(초). JVM·Node는 프로그램 시작만 수백 ms가 걸린다.
+LANGS = {
+    "python": {"label": "Python 3", "ext": ".py", "fence": "python", "name": "Python", "slack": 0.0},
+    "c": {"label": "C (gcc, C11)", "ext": ".c", "fence": "c", "name": "C", "slack": 0.0},
+    "cpp": {"label": "C++ (g++, C++17)", "ext": ".cpp", "fence": "cpp", "name": "C++", "slack": 0.0},
+    "java": {"label": "Java (클래스 이름 Main)", "ext": ".java", "fence": "java", "name": "Java", "slack": 1.0},
+    "js": {"label": "JavaScript (Node.js)", "ext": ".js", "fence": "javascript", "name": "JavaScript", "slack": 0.3},
+    "ts": {"label": "TypeScript (Node.js)", "ext": ".ts", "fence": "typescript", "name": "TypeScript", "slack": 0.5},
+}
+_EXT_LANG = {v["ext"]: k for k, v in LANGS.items()}
+_COMPILE_TIMEOUT = 60.0
+
+
+class CompileError(RuntimeError):
+    """제출 코드를 컴파일하지 못함. 메시지를 그대로 화면에 보여 준다."""
+
+
+def lang_of(code_path: str) -> str:
+    return _EXT_LANG.get(os.path.splitext(code_path)[1].lower(), "python")
+
+
+def _node_strips_types() -> bool:
+    """Node 22.6 이상은 --experimental-strip-types로 .ts를 바로 실행한다 (tsc 불필요)."""
+    try:
+        v = subprocess.run(["node", "--version"], capture_output=True, text=True, timeout=10).stdout.strip()
+        major, minor = (int(x) for x in v.lstrip("v").split(".")[:2])
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+    return (major, minor) >= (22, 6)
+
+
+def available_langs() -> list[str]:
+    """이 PC에서 쓸 수 있는 언어. 컴파일러·런타임이 없는 언어는 빠진다 (Python은 항상)."""
+    import shutil
+    have = {"python": True, "c": bool(shutil.which("gcc")), "cpp": bool(shutil.which("g++")),
+            "java": bool(shutil.which("javac") and shutil.which("java")), "js": bool(shutil.which("node"))}
+    have["ts"] = have["js"] and _node_strips_types()
+    return [k for k in LANGS if have[k]]
+
+
+_prepared: dict[tuple[str, float], list[str]] = {}   # (원본 경로, 수정 시각) → 실행 명령
+
+
+def prepare(code_path: str) -> list[str]:
+    """실행 명령을 돌려준다. 컴파일 언어는 처음 한 번만 컴파일한다 (실패하면 CompileError)."""
+    code_path = os.path.abspath(code_path)
+    key = (code_path, os.path.getmtime(code_path))
+    if key in _prepared:
+        return _prepared[key]
+    lang = lang_of(code_path)
+    if lang == "python":
+        cmd = [PYTHON, *PYTHON_FLAGS, code_path]
+    elif lang in ("js", "ts"):
+        cmd = ["node", "--no-warnings", *(["--experimental-strip-types"] if lang == "ts" else []), code_path]
+    else:
+        os.makedirs(_WORKDIR, exist_ok=True)
+        out = tempfile.mkdtemp(dir=_WORKDIR, prefix="build_")
+        if lang == "java":
+            with open(code_path, encoding="utf-8") as f:
+                src = f.read()
+            if "class Main" not in src:
+                raise CompileError("Java는 백준처럼 public class Main 안에 작성해 주세요.")
+            main = os.path.join(out, "Main.java")      # public class Main은 파일 이름이 Main.java여야 한다
+            with open(main, "w", encoding="utf-8") as f:
+                f.write(src)
+            build = ["javac", "-encoding", "UTF-8", "-d", out, main]
+            cmd = ["java", "-Xss256m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", out, "Main"]
+        else:
+            exe = os.path.join(out, "main.exe")
+            # -static: Windows에서 MinGW DLL을 PATH에 두지 않아도 실행되게 한다
+            build = (["gcc", "-std=c11"] if lang == "c" else ["g++", "-std=c++17"]) + \
+                ["-O2", "-static", "-o", exe, code_path] + (["-lm"] if lang == "c" else [])
+            cmd = [exe]
+        try:
+            p = subprocess.run(build, capture_output=True, timeout=_COMPILE_TIMEOUT, cwd=out)
+        except subprocess.TimeoutExpired:
+            raise CompileError(f"컴파일이 {_COMPILE_TIMEOUT:.0f}초 안에 끝나지 않았습니다.") from None
+        if p.returncode != 0:
+            msg = (_decode(p.stderr) or _decode(p.stdout)).replace(out + os.sep, "").replace(code_path, "제출 코드")
+            raise CompileError("컴파일 오류:\n" + msg[-2000:])
+    _prepared[key] = cmd
+    return cmd
+
 
 @dataclass
 class Result:
@@ -34,8 +118,10 @@ class Result:
 
 
 def run(code_path: str, input_str: str, time_limit: float = 2.0) -> Result:
-    """code_path의 파이썬 코드를 input_str을 표준 입력으로 주고 실행한다."""
+    """code_path의 코드를 input_str을 표준 입력으로 주고 실행한다. 언어는 확장자로 정한다."""
     code_path = os.path.abspath(code_path)
+    cmd = prepare(code_path)
+    time_limit += LANGS[lang_of(code_path)]["slack"]
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     # 입력은 파이프가 아니라 임시 파일로 넘긴다.
     # Windows의 subprocess.run(input=...)은 표준 입력 쓰기가 끝나야 시간 제한을 검사하므로,
@@ -49,7 +135,7 @@ def run(code_path: str, input_str: str, time_limit: float = 2.0) -> Result:
         with open(in_path, "rb") as fin:
             try:
                 proc = subprocess.run(
-                    [PYTHON, *PYTHON_FLAGS, code_path],
+                    cmd,
                     stdin=fin,
                     capture_output=True,
                     timeout=time_limit,

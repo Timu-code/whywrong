@@ -24,6 +24,7 @@ from .gen_llm import DEFAULT_PROMPT, Context, gen_hybrid, gen_llm, gen_llm_rando
 from .judge import SolutionError, judge, solution_output  # noqa: F401 (solution_output: 다른 도구에서 사용)
 from .minimize import input_size, minimize
 from .problem import Problem, load_problem, validate_input
+from .runner import LANGS, lang_of, prepare
 
 METHODS = {
     "random": lambda p, b, s, ctx: gen_random(p, b, s),
@@ -53,7 +54,10 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
         model = None
     with open(bug, encoding="utf-8") as f:
         code = f.read()
-    ctx = Context(bug_code=code, model=model or _llm.DEFAULT_MODEL, max_rounds=max_rounds, prompt_version=prompt)
+    lang = lang_of(bug)
+    prepare(bug)                    # 컴파일 언어는 여기서 한 번 컴파일 (실패하면 LLM을 부르기 전에 CompileError)
+    ctx = Context(bug_code=code, model=model or _llm.DEFAULT_MODEL, max_rounds=max_rounds, prompt_version=prompt,
+                  lang=lang)
 
     start = time.perf_counter()
     execs = invalid = 0
@@ -109,7 +113,7 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
             on_progress(execs + invalid, budget, "diagnose")
         try:
             d = diagnose(problem, code, rec["cex_input"], rec["expected"], rec["actual"], rec["fail_status"],
-                         model=diag_model or model or _llm.DEFAULT_MODEL)
+                         model=diag_model or model or _llm.DEFAULT_MODEL, lang=LANGS[lang]["name"])
         except _llm.LLMUnavailable as e:
             if not diag_soft:
                 raise
@@ -121,10 +125,10 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
 
 
 def explain(problem_id: str, code_text: str, method: str = "hybrid", model: str | None = None,
-            on_progress=None, budget: int = 200) -> dict:
-    """웹·데모용: 코드 문자열을 받아 반례 찾기 → 최소화 → 원인 진단까지 한 번에."""
+            on_progress=None, budget: int = 200, lang: str = "python") -> dict:
+    """웹·데모용: 코드 문자열을 받아 반례 찾기 → 최소화 → 원인 진단까지 한 번에. lang은 runner.LANGS 키."""
     problem = load_problem(problem_id)
-    fd, path = tempfile.mkstemp(suffix=".py", prefix="submit_")
+    fd, path = tempfile.mkstemp(suffix=LANGS[lang]["ext"], prefix="submit_")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(code_text)
@@ -136,7 +140,7 @@ def explain(problem_id: str, code_text: str, method: str = "hybrid", model: str 
             os.remove(path)
         except OSError:
             pass
-    rec["bug"] = "submitted"
+    rec["bug"], rec["lang"] = "submitted", lang
     return rec
 
 

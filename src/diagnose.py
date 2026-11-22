@@ -52,7 +52,7 @@ def _clip(s: str, n: int = 600) -> str:
 
 
 def diagnose(problem: Problem, code: str, cex_input: str, expected: str, actual: str, fail_status: str,
-             model: str = llm.DEFAULT_MODEL, use_llm: bool = True) -> dict:
+             model: str = llm.DEFAULT_MODEL, use_llm: bool = True, lang: str = "Python") -> dict:
     """{"type", "rule_type", "line", "explanation", "fix_hint", "llm_type", "llm_time"}"""
     rt = rule_type(fail_status, expected, actual)
     out = {"type": rt, "rule_type": rt, "line": None, "explanation": "", "fix_hint": "", "llm_type": None,
@@ -60,7 +60,7 @@ def diagnose(problem: Problem, code: str, cex_input: str, expected: str, actual:
     if not use_llm:
         return out
     hint = f"\nNote: an automatic check already classified this as {rt}.\n" if rt else ""
-    prompt = llm.render_prompt(PROMPT_VERSION, problem=problem.summary, code=_numbered(code),
+    prompt = llm.render_prompt(PROMPT_VERSION, lang=lang, problem=problem.summary, code=_numbered(code),
                                input=_clip(cex_input), expected=_clip(expected), actual=_clip(actual),
                                status=fail_status, rule_hint=hint)
     r = None

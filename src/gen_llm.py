@@ -11,6 +11,7 @@ from typing import Iterator
 from . import llm
 from .gen_basic import gen_edge, gen_random
 from .problem import Problem
+from .runner import LANGS
 
 DEFAULT_PROMPT = "gen_v2"
 CANDIDATES_PER_ROUND = 5
@@ -23,6 +24,7 @@ class Context:
     model: str = llm.DEFAULT_MODEL
     max_rounds: int = 3
     prompt_version: str = DEFAULT_PROMPT
+    lang: str = "python"                           # 제출 코드 언어 (runner.LANGS 키)
     history: list = field(default_factory=list)   # [(입력, "invalid"|"pass", 이유)]
     source: str = ""                               # 지금 내보내는 후보의 출처: llm | edge | random
     llm_calls: int = 0
@@ -62,7 +64,8 @@ def _feedback(history: list) -> str:
 def build_prompt(problem: Problem, ctx: Context) -> str:
     return llm.render_prompt(ctx.prompt_version, problem=problem.summary, input_format=problem.input_format,
                              example=problem.example_input.strip(), code=ctx.bug_code,
-                             feedback=_feedback(ctx.history))
+                             feedback=_feedback(ctx.history), lang=LANGS[ctx.lang]["name"],
+                             lang_fence=LANGS[ctx.lang]["fence"])
 
 
 def gen_llm(problem: Problem, budget: int, seed: int = 0, ctx: Context | None = None) -> Iterator[str]:

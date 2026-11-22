@@ -11,8 +11,8 @@ You are an expert competitive programmer helping a student find why their code f
 {{example}}
 ```
 
-## Student code (Python, possibly wrong)
-```python
+## Student code ({{lang}}, possibly wrong)
+```{{lang_fence}}
 {{code}}
 ```
 {{feedback}}

@@ -10,7 +10,12 @@
   </section>
   <form id="submit-form" method="post" action="{{ url_for('api_submit') }}">
     <input type="hidden" name="problem_id" value="{{ p.id }}">
-    <label class="field" for="code">틀린 코드 (Python)</label>
+    <div class="code-head">
+      <label class="field" for="code">틀린 코드</label>
+      <label class="inline">언어
+        <select name="lang" id="lang">{% for k in AVAILABLE_LANGS %}<option value="{{ k }}" {% if k == lang %}selected{% endif %}>{{ LANGS[k].label }}</option>{% endfor %}</select>
+      </label>
+    </div>
     <textarea id="code" name="code" class="code" rows="18" required spellcheck="false" placeholder="저지에서 틀렸습니다가 나온 코드를 그대로 붙여넣으세요">{{ code or '' }}</textarea>
     <div class="controls">
       <label>찾는 방법
@@ -21,7 +26,7 @@
       </label>
       <button type="submit">반례 찾기</button>
     </div>
-    <p class="hint">AI 모델은 원인 진단에도 쓰입니다. AI를 쓰는 방법은 1~2분 걸릴 수 있습니다. 코드 칸에서 Ctrl+Enter로도 시작할 수 있습니다.</p>
+    <p class="hint">표준 입력으로 읽고 표준 출력으로 쓰는 백준 형식 코드를 넣으세요. AI 모델은 원인 진단에도 쓰입니다. AI를 쓰는 방법은 1~2분 걸릴 수 있습니다. 코드 칸에서 Ctrl+Enter로도 시작할 수 있습니다.</p>
   </form>
 </div>
 {% endblock %}
@@ -29,7 +34,7 @@
 <script>
   // 두 번 눌러 같은 작업이 두 번 들어가지 않게 막고, 고른 방법·모델을 다음 방문 때 기억한다.
   const form = document.getElementById("submit-form");
-  const keep = ["method", "model"];
+  const keep = ["lang", "method", "model"];
   {% if not error %}
   try { keep.forEach(n => { const v = localStorage.getItem("ww-" + n); if (v && form.elements[n].querySelector(`option[value="${v}"]`)) form.elements[n].value = v; }); } catch (e) {}
   {% endif %}

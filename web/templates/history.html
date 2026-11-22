@@ -10,7 +10,7 @@
     <td><a href="{{ url_for('job_page', job_id=r.job.id) }}">{{ r.s.id }}</a></td>
     <td>{{ r.s.created_at.strftime('%m/%d %H:%M') }}</td>
     <td>{{ r.s.problem_id }}</td>
-    <td>{{ METHOD_KO.get(r.s.method, r.s.method)|replace(' (추천)', '') }}</td>
+    <td>{{ METHOD_KO.get(r.s.method, r.s.method)|replace(' (추천)', '') }}{% if r.s.lang and r.s.lang != 'python' %} · {{ LANGS[r.s.lang].name }}{% endif %}</td>
     {% if r.job.status != 'done' %}<td>{{ '진행 중' if r.job.status in ('queued', 'running') else '오류' }}</td>
     {% elif r.found %}<td class="found">반례 찾음 ({{ r.fail }})</td>
     {% else %}<td>찾지 못함</td>{% endif %}
