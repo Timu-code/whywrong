@@ -1,17 +1,24 @@
 {% extends "base.html" %}
+{% block title %}기록{% endblock %}
 {% block content %}
-{# TODO: 표 디자인 #}
 <h1>제출 기록</h1>
+{% if rows %}
 <table>
-  <tr><th>#</th><th>시각</th><th>문제</th><th>방법</th><th>상태</th><th>결과</th><th>원인</th></tr>
+  <tr><th>번호</th><th>시각</th><th>문제</th><th>방법</th><th>결과</th><th>원인</th></tr>
   {% for r in rows %}
   <tr>
     <td><a href="{{ url_for('job_page', job_id=r.job.id) }}">{{ r.s.id }}</a></td>
-    <td>{{ r.s.created_at.strftime('%m-%d %H:%M') }}</td><td>{{ r.s.problem_id }}</td>
-    <td>{{ r.s.method }}</td><td>{{ r.job.status }}</td>
-    <td>{% if r.found %}반례 ({{ r.fail }}){% elif r.found == false %}못 찾음{% endif %}</td>
+    <td>{{ r.s.created_at.strftime('%m/%d %H:%M') }}</td>
+    <td>{{ r.s.problem_id }}</td>
+    <td>{{ METHOD_KO.get(r.s.method, r.s.method)|replace(' (추천)', '') }}</td>
+    {% if r.job.status != 'done' %}<td>{{ '진행 중' if r.job.status in ('queued', 'running') else '오류' }}</td>
+    {% elif r.found %}<td class="found">반례 찾음 ({{ r.fail }})</td>
+    {% else %}<td>찾지 못함</td>{% endif %}
     <td>{{ TYPE_KO.get(r.type or '', '') }}</td>
   </tr>
   {% endfor %}
 </table>
+{% else %}
+<p class="lead">아직 제출한 코드가 없습니다. <a href="{{ url_for('index') }}">문제를 골라</a> 틀린 코드를 넣어 보세요.</p>
+{% endif %}
 {% endblock %}

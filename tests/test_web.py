@@ -64,3 +64,42 @@ def test_study_flow_records_time(client):
     csv_text = client.get("/study/export").get_data(as_text=True)
     assert "TEST,1,P01,repro_01.py,tool" in csv_text and ",1,0 초기화," in csv_text
     assert "모든 과제를 마쳤습니다" in client.get("/study/TEST/3").get_data(as_text=True)
+
+
+def test_md_lite_renders_problem_format_and_escapes_html():
+    from web.app import md_lite
+    html = str(md_lite("# 제목\n설명 **굵게** <b>x</b>\n\n## 입력\n- 첫째 줄: N\n## 예제\n```\n1 2\n```"))
+    assert "제목" not in html                      # 첫 줄 제목은 화면 제목과 겹쳐 뺌
+    assert "<strong>굵게</strong>" in html and "&lt;b&gt;x&lt;/b&gt;" in html
+    assert "<h4>입력</h4>" in html and "<ul><li>첫째 줄: N</li></ul>" in html
+    assert "<pre>1 2\n</pre>" in html
+
+
+def test_form_errors_render_page_and_keep_code(client):
+    r = client.post("/api/submit", data={"problem_id": "P01", "code": "   ", "method": "random"})
+    assert r.status_code == 400 and "코드가 비어 있습니다" in r.get_data(as_text=True)
+    long_code = "x = 1\n" * 20_000
+    r = client.post("/api/submit", data={"problem_id": "P01", "code": long_code, "method": "edge"})
+    html = r.get_data(as_text=True)
+    assert r.status_code == 400 and "코드가 너무 깁니다" in html and "x = 1" in html
+    assert client.post("/api/submit", json={"problem_id": "P01", "code": "x", "method": "random",
+                                            "model": "bad"}).status_code == 400
+
+
+def test_404_page_is_korean(client):
+    r = client.get("/jobs/999")
+    assert r.status_code == 404 and "페이지를 찾을 수 없습니다" in r.get_data(as_text=True)
+    assert client.get("/api/jobs/999").status_code == 404
+
+
+def test_counterexample_kept_when_llm_down(monkeypatch):
+    import src.diagnose as dg
+    import src.llm as llm
+    from src.pipeline import explain
+
+    def down(*a, **k):
+        raise llm.LLMUnavailable("Ollama 꺼짐")
+    monkeypatch.setattr(dg, "diagnose", down)
+    code = open("problems/P01_boj2559_window/bugs/repro_01.py", encoding="utf-8").read()
+    rec = explain("P01", code, method="edge", model="qwen2.5-coder:1.5b")
+    assert rec["found"] and rec["cex_input"] and rec["diag_error"] == "Ollama 꺼짐"

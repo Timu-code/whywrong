@@ -23,6 +23,7 @@ import csv
 import io
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,18 +31,59 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from flask import Flask, Response, abort, jsonify, redirect, render_template, request, url_for  # noqa: E402
+from markupsafe import Markup, escape  # noqa: E402
 
-from src.pipeline import LLM_METHODS, TYPE_KO  # noqa: E402
+from src.llm import is_available as llm_available  # noqa: E402
+from src.pipeline import TYPE_KO  # noqa: E402
 from src.problem import list_problems, load_problem  # noqa: E402
 
+from . import jobs  # noqa: E402
 from .jobs import enqueue  # noqa: E402
 from .models import Job, StudySession, Submission, db, now  # noqa: E402
 
 STUDY_KIT = os.path.join(ROOT, "docs", "user_study_kit")
 ASSIGNMENT = os.path.join(STUDY_KIT, "assignment.csv")
 METHODS = ["hybrid", "llm_random", "random", "edge", "llm"]
+METHOD_KO = {"hybrid": "AI + 경계값 + 무작위 (추천)", "llm_random": "AI + 무작위", "random": "무작위", "edge": "경계값",
+             "llm": "AI만"}
 MODELS = ["qwen2.5-coder:1.5b", "qwen2.5-coder:3b", "qwen2.5-coder:7b"]
-STUDY_METHOD, STUDY_MODEL = "hybrid", "qwen2.5-coder:1.5b"   # 사용자 실험에서 쓰는 설정 (빠른 응답 우선)
+MAX_CODE = 100_000   # 글자 수. 반례 찾기 대상은 알고리즘 풀이 한 파일이라 이보다 클 일이 없다.
+STUDY_METHOD, STUDY_MODEL = "hybrid", "qwen2.5-coder:3b"   # 사용자 실험 설정 (1.5B는 원인 설명을 영어로 쓰는 경우가 있어 3B)
+
+
+def md_lite(text: str) -> Markup:
+    """problem.md에서 쓰는 형식만 HTML로: ## 소제목, - 목록, **굵게**, ``` 코드 블록. 첫 줄 # 제목은 화면 제목과 겹쳐 뺀다.
+    shortcut: 표·링크·중첩 목록은 처리하지 않음, 문제 설명에 그런 형식이 들어오면 markdown 라이브러리로 교체."""
+    out, in_code, in_list = [], False, False
+    for line in (text or "").split("\n"):
+        if line.strip().startswith("```"):
+            if in_list:
+                out.append("</ul>"); in_list = False
+            out.append("</pre>" if in_code else "<pre>")
+            in_code = not in_code
+            continue
+        if in_code:
+            out.append(str(escape(line)) + "\n")
+            continue
+        body = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", str(escape(line)))
+        if line.startswith("- "):
+            if not in_list:
+                out.append("<ul>"); in_list = True
+            out.append(f"<li>{body[2:]}</li>")
+            continue
+        if in_list:
+            out.append("</ul>"); in_list = False
+        if line.startswith("# "):
+            continue
+        if line.startswith("## "):
+            out.append(f"<h4>{body[3:]}</h4>")
+        elif line.strip():
+            out.append(f"<p>{body}</p>")
+    if in_list:
+        out.append("</ul>")
+    if in_code:
+        out.append("</pre>")
+    return Markup("".join(out))
 
 
 def create_app(db_url: str | None = None) -> Flask:
@@ -51,12 +93,13 @@ def create_app(db_url: str | None = None) -> Flask:
         "WHYWRONG_DB_URL", "sqlite:///" + os.path.join(app.instance_path, "whywrong.db"))
     app.config["JSON_AS_ASCII"] = False
     db.init_app(app)
+    app.add_template_filter(md_lite, "md")
     with app.app_context():
         db.create_all()
 
     @app.context_processor
     def _globals():
-        return {"TYPE_KO": TYPE_KO, "METHODS": METHODS, "MODELS": MODELS}
+        return {"TYPE_KO": TYPE_KO, "METHODS": METHODS, "METHOD_KO": METHOD_KO, "MODELS": MODELS}
 
     # ------------------------------------------------------------------ 화면
     @app.get("/")
@@ -69,12 +112,13 @@ def create_app(db_url: str | None = None) -> Flask:
             p = load_problem(pid)
         except KeyError:
             abort(404)
-        return render_template("submit.html", p=p)
+        return render_template("submit.html", p=p, ollama_ok=llm_available())
 
     @app.get("/jobs/<int:job_id>")
     def job_page(job_id):
         job = db.session.get(Job, job_id) or abort(404)
-        return render_template("job.html", job=job, sub=job.submission)
+        sub = job.submission
+        return render_template("job.html", job=job, sub=sub, title=load_problem(sub.problem_id).title)
 
     @app.get("/history")
     def history():
@@ -112,6 +156,13 @@ def create_app(db_url: str | None = None) -> Flask:
         return Response("﻿" + buf.getvalue(), mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=study_sessions.csv"})
 
+    @app.errorhandler(404)
+    @app.errorhandler(400)
+    def _error(e):
+        if request.path.startswith("/api/"):
+            return jsonify({"error": e.description}), e.code
+        return render_template("error.html", code=e.code, msg=e.description), e.code
+
     # ------------------------------------------------------------------ API
     @app.get("/api/problems")
     def api_problems():
@@ -122,16 +173,21 @@ def create_app(db_url: str | None = None) -> Flask:
         d = request.get_json(force=True, silent=True) or request.form
         pid, code = d.get("problem_id", ""), d.get("code", "")
         method = d.get("method", "hybrid")
-        model = d.get("model") or None
-        if not code.strip():
-            return jsonify({"error": "코드가 비어 있습니다."}), 400
-        if method not in METHODS:
-            return jsonify({"error": f"지원하지 않는 방법: {method}"}), 400
+        model = d.get("model") or None          # AI를 안 쓰는 방법도 원인 진단에는 이 모델을 쓴다
         try:
-            load_problem(pid)
+            p = load_problem(pid)
         except KeyError:
             return jsonify({"error": f"문제를 찾을 수 없음: {pid}"}), 404
-        sub = Submission(problem_id=pid, code=code, method=method, model=model if method in LLM_METHODS else None,
+        err = ("코드가 비어 있습니다." if not code.strip()
+               else f"코드가 너무 깁니다 ({len(code):,}자, 최대 {MAX_CODE:,}자)." if len(code) > MAX_CODE
+               else f"지원하지 않는 방법: {method}" if method not in METHODS
+               else f"지원하지 않는 모델: {model}" if model and model not in MODELS else "")
+        if err:
+            if request.is_json:
+                return jsonify({"error": err}), 400
+            return render_template("submit.html", p=p, ollama_ok=llm_available(), error=err, code=code,
+                                   method=method, model=model), 400
+        sub = Submission(problem_id=pid, code=code, method=method, model=model,
                          source=d.get("source", "web"), subject=d.get("subject"))
         db.session.add(sub)
         db.session.flush()
@@ -152,7 +208,8 @@ def create_app(db_url: str | None = None) -> Flask:
             return jsonify({"status": "done", "result": res})
         if job.status == "error":
             return jsonify({"status": "error", "message": job.error})
-        return jsonify({"status": job.status, "done": job.done, "total": job.total})
+        return jsonify({"status": job.status, "done": job.done, "total": job.total,
+                        "stage": jobs.stage.get(job_id, "search")})
 
     def _session(d) -> StudySession:
         subject, order = d.get("subject"), int(d.get("order", 0))

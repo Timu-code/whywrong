@@ -34,6 +34,14 @@ class LLMResponse:
     error: str = ""
 
 
+def is_available(timeout: float = 0.5) -> bool:
+    """Ollama 서버가 응답하는지 (웹 화면 안내용)."""
+    try:
+        return requests.get(f"{OLLAMA_URL}/api/tags", timeout=timeout).ok
+    except requests.RequestException:
+        return False
+
+
 def render_prompt(name: str, **values) -> str:
     """prompts/<name>.txt 를 읽어 {{키}}를 값으로 바꾼다."""
     with open(os.path.join(PROMPTS_DIR, name + ".txt"), encoding="utf-8") as f:

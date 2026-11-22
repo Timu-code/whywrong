@@ -1,19 +1,20 @@
 {% extends "base.html" %}
 {% block title %}과제 {{ order }}/{{ total }}{% endblock %}
 {% block content %}
-{# 사용자 실험 화면. 시간은 서버가 기록하므로 타이머를 보여 주지 않는다. TODO: 디자인 #}
-<h1>과제 {{ order }} / {{ total }} — {{ p.title }}</h1>
-<p class="cond">{% if task.condition == 'tool' %}이 과제에서는 <b>도구를 사용할 수 있습니다.</b>{% else %}이 과제는 <b>도구 없이</b> 풀어 주세요.{% endif %}</p>
-<details open><summary>문제 요약</summary><pre class="summary">{{ p.summary }}</pre></details>
-<h3>틀린 코드</h3>
-<pre id="code">{{ code }}</pre>
+{# 사용자 실험 화면. 시간은 서버가 기록하므로 타이머를 보여 주지 않는다. id는 study.js가 쓰므로 바꾸지 않는다. #}
+<h1>과제 {{ order }} / {{ total }}. {{ p.title }}</h1>
+<p class="cond">{% if task.condition == 'tool' %}이 과제에서는 반례 찾기 도구를 쓸 수 있습니다.{% else %}이 과제는 도구 없이 풀어 주세요.{% endif %}</p>
+<details open><summary>문제 요약</summary><div class="summary">{{ p.summary|md }}</div></details>
+<h2>틀린 코드</h2>
+<pre id="code" class="numbered">{% for line in code.split('\n') %}<span class="ln">{{ line }}</span>
+{% endfor %}</pre>
 {% if task.condition == 'tool' %}
-  <button id="tool-btn" type="button">반례 찾기</button>
+  <p><button id="tool-btn" type="button">반례 찾기</button></p>
   {% include "_result.html" %}
 {% endif %}
-<h3>이 코드가 왜 틀렸을까요?</h3>
+<h2>이 코드는 왜 틀렸을까요?</h2>
 <textarea id="answer" rows="4" placeholder="틀린 이유를 적어 주세요"></textarea>
-<div class="row"><button id="submit-btn" type="button">제출</button> <button id="giveup-btn" type="button" class="secondary">포기</button></div>
+<div class="controls"><button id="submit-btn" type="button">제출</button><button id="giveup-btn" type="button" class="secondary">포기하고 다음으로</button></div>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='job.js') }}"></script>

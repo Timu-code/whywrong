@@ -15,6 +15,9 @@ from .models import Job, db, now
 _queue: "queue.Queue[int]" = queue.Queue()
 _worker: threading.Thread | None = None
 _lock = threading.Lock()
+# 진행 단계(search / minimize / diagnose). 화면 문구용이라 DB에 두지 않는다.
+# shortcut: 서버 프로세스 하나에서만 맞음, 여러 프로세스로 띄우면 Job 테이블에 열을 추가.
+stage: dict[int, str] = {}
 
 
 def enqueue(app, job_id: int) -> None:
@@ -27,6 +30,7 @@ def enqueue(app, job_id: int) -> None:
 
 
 def _loop(app) -> None:
+    from src.llm import LLMUnavailable
     from src.pipeline import explain   # 늦게 불러와 서버 시작을 빠르게
 
     while True:
@@ -40,9 +44,11 @@ def _loop(app) -> None:
             db.session.commit()
             last = [0.0]
 
-            def progress(done, total):
+            def progress(done, total, step="search"):
                 t = time.perf_counter()
-                if t - last[0] >= 0.5:              # DB 쓰기는 0.5초에 한 번만
+                changed = stage.get(job_id) != step
+                stage[job_id] = step
+                if changed or t - last[0] >= 0.5:   # DB 쓰기는 0.5초에 한 번만 (단계가 바뀌면 바로)
                     last[0] = t
                     job.done, job.total = done, total
                     db.session.commit()
@@ -51,8 +57,11 @@ def _loop(app) -> None:
                 rec = explain(sub.problem_id, sub.code, method=sub.method, model=sub.model, on_progress=progress)
                 job.result_json = json.dumps(rec, ensure_ascii=False, default=str)
                 job.status = "done"
+            except LLMUnavailable as e:             # 안내 문구가 이미 들어 있어 예외 이름은 뺀다
+                job.status, job.error = "error", str(e)[:1000]
             except Exception as e:  # noqa: BLE001 — 오류도 화면에 보여 준다
                 job.status, job.error = "error", f"{type(e).__name__}: {e}"[:1000]
+            stage.pop(job_id, None)
             job.finished_at = now()
             db.session.commit()
 

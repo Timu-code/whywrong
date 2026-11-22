@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
-{# TODO: 문제 목록을 카드나 표로 보기 좋게 #}
-<h1>문제 선택</h1>
+<h1>어떤 문제에서 틀렸나요?</h1>
+<p class="lead">문제를 고르고 틀린 코드를 붙여넣으면, 코드가 틀리게 되는 가장 작은 입력과 그 이유를 찾아 드립니다.</p>
 <ul class="problems">
   {% for pid, title in problems if pid != "P00" %}
-  <li><a href="{{ url_for('submit_page', pid=pid) }}"><b>{{ pid }}</b> {{ title }}</a></li>
+  <li><a href="{{ url_for('submit_page', pid=pid) }}"><span class="pid">{{ pid }}</span><span class="ptitle">{{ title }}</span></a></li>
   {% endfor %}
 </ul>
 {% endblock %}

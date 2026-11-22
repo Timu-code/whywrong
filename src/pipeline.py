@@ -39,7 +39,8 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
                         budget: int = 200, seed: int = 0, model: str | None = None,
                         time_budget: float = 60.0, on_progress=None, max_rounds: int = 3,
                         prompt: str = DEFAULT_PROMPT, do_minimize: bool = False,
-                        do_diagnose: bool = False, diag_model: str | None = None) -> dict:
+                        do_diagnose: bool = False, diag_model: str | None = None,
+                        diag_soft: bool = False) -> dict:
     """오답 코드 bug에 대해 반례를 찾는다. 결과는 docs/interfaces.md의 결과 jsonl 한 줄과 같은 키."""
     if isinstance(problem, str):
         problem = load_problem(problem)
@@ -92,6 +93,8 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
                llm_time=round(ctx.llm_time, 3))
 
     if rec["found"] and do_minimize:
+        if on_progress:
+            on_progress(execs + invalid, budget, "minimize")
         m = minimize(problem, bug, rec["cex_input"], rec["fail_status"])
         rec.update(cex_size_min=m["size_min"], minimize_seconds=m["seconds"])
         if m["expected"] is not None:          # 더 작은 반례를 찾았으면 그것을 보여 준다
@@ -102,8 +105,16 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
 
     if rec["found"] and do_diagnose:
         from .diagnose import diagnose
-        d = diagnose(problem, code, rec["cex_input"], rec["expected"], rec["actual"], rec["fail_status"],
-                     model=diag_model or model or _llm.DEFAULT_MODEL)
+        if on_progress:
+            on_progress(execs + invalid, budget, "diagnose")
+        try:
+            d = diagnose(problem, code, rec["cex_input"], rec["expected"], rec["actual"], rec["fail_status"],
+                         model=diag_model or model or _llm.DEFAULT_MODEL)
+        except _llm.LLMUnavailable as e:
+            if not diag_soft:
+                raise
+            rec["diag_error"] = str(e)         # 웹: 찾은 반례는 버리지 않고 진단만 빠졌다고 알린다
+            return rec
         rec.update(diag_type=d["type"], diag_rule=d["rule_type"], diag_line=d["line"],
                    explanation=d["explanation"], fix_hint=d["fix_hint"], diag_llm_time=d["llm_time"])
     return rec
@@ -118,7 +129,8 @@ def explain(problem_id: str, code_text: str, method: str = "hybrid", model: str 
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(code_text)
         rec = find_counterexample(problem, path, method=method, budget=budget, model=model,
-                                  on_progress=on_progress, do_minimize=True, do_diagnose=True)
+                                  on_progress=on_progress, do_minimize=True, do_diagnose=True,
+                                  diag_model=model, diag_soft=True)
     finally:
         try:
             os.remove(path)

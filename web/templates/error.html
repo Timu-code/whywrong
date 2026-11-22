@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ "페이지를 찾을 수 없음" if code == 404 else "잘못된 요청" }}{% endblock %}
+{% block content %}
+<h1>{{ "페이지를 찾을 수 없습니다" if code == 404 else "요청을 처리할 수 없습니다" }}</h1>
+{# Flask 기본 영어 설명 대신, 우리가 abort()에 넣은 한국어 설명만 보여 준다 #}
+{% if msg and not msg.startswith("The ") %}<p class="lead">{{ msg }}</p>{% endif %}
+<p><a href="{{ url_for('index') }}">문제 목록으로 돌아가기</a></p>
+{% endblock %}

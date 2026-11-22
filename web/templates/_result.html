@@ -1,13 +1,16 @@
-{# 결과 표시 영역. job.js·study.js가 /api/jobs 결과로 채운다. TODO: 디자인 #}
-<div id="progress" class="progress"><div id="bar"></div><span id="ptext">대기 중…</span></div>
+{# 결과 영역. job.js가 /api/jobs 결과로 채운다. id는 job.js·study.js가 쓰므로 바꾸지 않는다. #}
+<div id="progress" class="progress" role="status" aria-live="polite">
+  <div class="track"><div id="bar"></div></div>
+  <span id="ptext">대기 중</span>
+</div>
 <div id="result" hidden>
   <h2 id="r-title"></h2>
   <div class="cols">
-    <div><h3>반례 입력</h3><pre id="r-input"></pre></div>
-    <div><h3>기대 출력</h3><pre id="r-expected"></pre></div>
-    <div><h3 id="r-actual-label">실제 출력</h3><pre id="r-actual"></pre></div>
+    <div class="sheet"><div class="head"><h3>반례 입력</h3><button type="button" class="copy" id="copy-input">복사</button></div><pre id="r-input"></pre></div>
+    <div class="sheet output"><div class="head"><h3>기대 출력</h3></div><pre id="r-expected"></pre></div>
+    <div class="sheet output actual"><div class="head"><h3 id="r-actual-label">실제 출력</h3></div><pre id="r-actual"></pre></div>
   </div>
-  <div id="r-diag" class="diag"></div>
+  <div id="r-diag" class="diag" hidden></div>
   <p class="meta" id="r-meta"></p>
 </div>
-<div id="error" class="error" hidden></div>
+<div id="error" class="error" role="alert" hidden></div>

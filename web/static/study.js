@@ -21,6 +21,10 @@ function startStudy(cfg) {
     await post("/api/study/answer", {...ids, answer: document.getElementById("answer").value, gave_up: gaveUp});
     location.href = cfg.next;
   };
-  document.getElementById("submit-btn").addEventListener("click", () => finish(false));
+  document.getElementById("submit-btn").addEventListener("click", () => {
+    const a = document.getElementById("answer");
+    if (!a.value.trim()) { a.placeholder = "틀린 이유를 한 줄이라도 적어 주세요. 모르겠으면 포기를 누르세요."; a.focus(); return; }
+    finish(false);
+  });
   document.getElementById("giveup-btn").addEventListener("click", () => { if (confirm("포기하고 다음 과제로 넘어갈까요?")) finish(true); });
 }
