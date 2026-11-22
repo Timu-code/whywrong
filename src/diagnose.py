@@ -38,6 +38,10 @@ def _is_placeholder(text: str) -> bool:
     return not t.replace(".", "").replace("…", "").strip() or t.startswith("<") or "반드시 한국어로" in t
 
 
+def _has_hangul(text: str) -> bool:
+    return any("가" <= ch <= "힣" for ch in text or "")
+
+
 def _numbered(code: str) -> str:
     return "\n".join(f"{i:>3}| {line}" for i, line in enumerate(code.split("\n"), 1))
 
@@ -60,11 +64,12 @@ def diagnose(problem: Problem, code: str, cex_input: str, expected: str, actual:
                                input=_clip(cex_input), expected=_clip(expected), actual=_clip(actual),
                                status=fail_status, rule_hint=hint)
     r = None
-    for attempt in range(2):            # 내용 없는 답("...")이면 한 번 다시 요청
+    for attempt in range(2):            # 내용 없는 답("...")이거나 한국어가 아니면 한 번 다시 요청
         r = llm.generate_json(prompt, model=model, prompt_version=PROMPT_VERSION, temperature=0.2 + 0.3 * attempt,
                               seed=attempt, num_predict=400)
         out["llm_time"] = round(out["llm_time"] + r.elapsed, 3)
-        if r.ok and not _is_placeholder(str(r.data.get("explanation", ""))):
+        exp0 = str(r.data.get("explanation", "")) if r.ok else ""
+        if r.ok and not _is_placeholder(exp0) and _has_hangul(exp0):
             break
     if r.ok:
         t = str(r.data.get("type", "")).upper().strip()

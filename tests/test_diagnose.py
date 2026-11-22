@@ -47,3 +47,18 @@ def test_placeholder_answer_is_retried_then_dropped(monkeypatch):
     d = dg.diagnose(p, "x", "2\n-1 -2\n", "-1\n", "0\n", "WA")
     assert len(calls) == 2
     assert d["explanation"] == "" and d["fix_hint"] == "" and d["type"] == "INIT"
+
+
+def test_english_answer_is_retried(monkeypatch):
+    """한국어로 쓰라고 했는데 영어로 답하면 한 번 더 요청한다 (작은 모델에서 자주 발생)."""
+    p = load_problem("P00")
+    answers = [{"type": "INIT", "line": 6, "explanation": "The initial value is wrong.", "fix_hint": "Use a[0]."},
+               {"type": "INIT", "line": 6, "explanation": "최댓값을 0으로 시작해서 틀립니다.", "fix_hint": "a[0]으로 시작하세요."}]
+    calls = []
+
+    def fake(*a, **k):
+        calls.append(1)
+        return LLMResponse(True, answers[len(calls) - 1], "", 0.1, 5)
+    monkeypatch.setattr(dg.llm, "generate_json", fake)
+    d = dg.diagnose(p, "x", "2\n-1 -2\n", "-1\n", "0\n", "WA")
+    assert len(calls) == 2 and d["explanation"].startswith("최댓값")

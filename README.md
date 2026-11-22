@@ -67,6 +67,9 @@ python -m src.pipeline --problem P01 --code problems/P01_boj2559_window/bugs/rep
 # 실험 배치 실행 (중단 후 같은 명령으로 이어서 실행)
 python eval/run_eval.py --config configs/smoke.yaml
 
+# 원인 진단 평가: 버그마다 반례 → 최소화 → 진단 → 정답 라벨과 비교
+python eval/diag_eval.py --model qwen2.5-coder:3b
+
 # 웹 (http://127.0.0.1:5000)
 python -m web.app
 
@@ -141,6 +144,8 @@ LLM 호출은 모두 `logs/llm_calls.jsonl`에 기록된다(프롬프트, 응답
 | `src/diagnose.py` | 원인 진단 (규칙 + LLM 설명) |
 | `src/pipeline.py` | `find_counterexample()`, `explain()`(웹용), CLI |
 | `eval/run_eval.py` | 설정 파일대로 실험 배치 실행 → `results/raw/*.jsonl` |
+| `eval/diag_eval.py` | 원인 진단 평가 (원인 유형 정확도, 버그 줄 적중률, 사람 채점용 표) |
+| `tools/make_assignment.py` | 예비 사용 평가 배정표 생성 |
 | `configs/` | 실험 설정 (`smoke`, `pilot_hard`, `prompt_v1`/`v2` …) |
 | `web/` | Flask 웹: `app.py`(화면·API), `models.py`(SQLite 테이블), `jobs.py`(백그라운드 작업), `templates/`, `static/` |
 | `docs/user_study_kit/` | 예비 사용 평가 배정표 |

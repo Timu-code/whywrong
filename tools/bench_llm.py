@@ -4,6 +4,7 @@
     python tools/bench_llm.py --models qwen2.5-coder:1.5b qwen2.5-coder:3b --runs 3
     python tools/bench_llm.py --problem P00 --bug repro_01.py --models qwen2.5-coder:7b --runs 2
 
+프롬프트는 실험과 같은 기본 프롬프트(gen_v2)를 쓴다.
 측정: 호출 1회 시간, 생성 토큰 수, JSON 파싱 성공, 유효 입력 수(validate 통과), 반례 적중 수(실제로 출력이 다른 입력).
 첫 호출은 모델을 메모리에 올리는 시간이 포함되므로 따로 표시한다(warm-up).
 """
@@ -16,6 +17,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from src.gen_llm import DEFAULT_PROMPT  # noqa: E402
 from src.llm import generate_json, render_prompt  # noqa: E402
 from src.pipeline import solution_output  # noqa: E402
 from src.problem import load_problem, validate_input  # noqa: E402
@@ -54,8 +56,8 @@ def main(argv=None) -> int:
     bug_path = os.path.join(p.bugs_dir, args.bug)
     with open(bug_path, encoding="utf-8") as f:
         code = f.read()
-    prompt = render_prompt("gen_v1", problem=p.summary, input_format=p.input_format,
-                           code=code, feedback="")
+    prompt = render_prompt(DEFAULT_PROMPT, problem=p.summary, input_format=p.input_format,
+                           example=p.example_input.strip(), code=code, feedback="")
 
     print(f"문제 {p.id} / 버그 {args.bug} / 반복 {args.runs}회 (첫 호출은 warm-up으로 별도 표시)")
     print("| 모델 | warm-up(초) | 평균(초) | 토큰/초 | JSON 성공 | 유효 입력 | 반례 적중 |")
@@ -64,7 +66,7 @@ def main(argv=None) -> int:
         times, tps, parsed, valid_total, hit_total, n_inputs = [], [], 0, 0, 0, 0
         warm = None
         for i in range(args.runs + 1):
-            r = generate_json(prompt, model=model, prompt_version="gen_v1", seed=i)
+            r = generate_json(prompt, model=model, prompt_version=DEFAULT_PROMPT, seed=i)
             if i == 0:
                 warm = r.elapsed
                 continue
