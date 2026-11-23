@@ -41,7 +41,7 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
                         time_budget: float = 60.0, on_progress=None, max_rounds: int = 3,
                         prompt: str = DEFAULT_PROMPT, do_minimize: bool = False,
                         do_diagnose: bool = False, diag_model: str | None = None,
-                        diag_soft: bool = False) -> dict:
+                        diag_soft: bool = False, diag_prompt: str | None = None) -> dict:
     """오답 코드 bug에 대해 반례를 찾는다. 결과는 docs/interfaces.md의 결과 jsonl 한 줄과 같은 키."""
     if isinstance(problem, str):
         problem = load_problem(problem)
@@ -113,7 +113,8 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
             on_progress(execs + invalid, budget, "diagnose")
         try:
             d = diagnose(problem, code, rec["cex_input"], rec["expected"], rec["actual"], rec["fail_status"],
-                         model=diag_model or model or _llm.DEFAULT_MODEL, lang=LANGS[lang]["name"])
+                         model=diag_model or model or _llm.DEFAULT_MODEL, lang=LANGS[lang]["name"],
+                         **({"prompt_version": diag_prompt} if diag_prompt else {}))
         except _llm.LLMUnavailable as e:
             if not diag_soft:
                 raise

@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from src.llm import LLMUnavailable  # noqa: E402
+from src.diagnose import PROMPT_VERSION  # noqa: E402
 from src.pipeline import find_counterexample  # noqa: E402
 from src.problem import _problem_dirs, load_problem_dir  # noqa: E402
 
@@ -89,6 +90,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="qwen2.5-coder:3b")
     ap.add_argument("--sources", nargs="+", default=["repro"], help="repro / mut")
+    ap.add_argument("--prompt", default=None, help="진단 프롬프트 (기본: src/diagnose.py의 PROMPT_VERSION)")
+    ap.add_argument("--sample", type=int, default=0, help="버그를 무작위로 N개만 (프롬프트 개발용)")
+    ap.add_argument("--sample_seed", type=int, default=7)
     ap.add_argument("--out")
     ap.add_argument("--summary", help="이미 있는 결과 파일의 요약만 출력")
     args = ap.parse_args(argv)
@@ -96,8 +100,12 @@ def main(argv=None) -> int:
         summarize(args.summary)
         return 0
 
-    out = args.out or os.path.join(ROOT, "results", "raw", f"diag_{safe(args.model)}.jsonl")
-    review = os.path.join(ROOT, "results", f"diag_review_{safe(args.model)}.csv")
+    # 기본 프롬프트 결과는 예전 파일 이름 그대로, 다른 프롬프트는 이름 뒤에 _<프롬프트>를 붙인다
+    tag = safe(args.model) + (f"_{args.prompt}" if args.prompt and args.prompt != PROMPT_VERSION else "")
+    tag += "_" + "_".join(sorted(args.sources)) if args.sources != ["repro"] else ""
+    tag += f"_s{args.sample}" if args.sample else ""
+    out = args.out or os.path.join(ROOT, "results", "raw", f"diag_{tag}.jsonl")
+    review = os.path.join(ROOT, "results", f"diag_review_{tag}.csv")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     os.makedirs(os.path.dirname(review), exist_ok=True)
     done = set()
@@ -107,14 +115,19 @@ def main(argv=None) -> int:
                 r = json.loads(line)
                 if not r.get("error"):
                     done.add((r["problem"], r["bug"]))
-    todo = [(p, r) for p, r in bugs(set(args.sources)) if (p.id, r["file"]) not in done]
+    pool = bugs(set(args.sources))
+    if args.sample:
+        import random
+        pool = random.Random(args.sample_seed).sample(pool, min(args.sample, len(pool)))
+    todo = [(p, r) for p, r in pool if (p.id, r["file"]) not in done]
     print(f"[diag {args.model}] 남은 버그 {len(todo)}개 (완료 {len(done)}개) → {out}", flush=True)
 
     t0 = time.perf_counter()
     for k, (p, lab) in enumerate(todo, 1):
         try:
             rec = find_counterexample(p, os.path.join(p.bugs_dir, lab["file"]), method="edge", budget=200, seed=0,
-                                      do_minimize=True, do_diagnose=True, diag_model=args.model)
+                                      do_minimize=True, do_diagnose=True, diag_model=args.model,
+                                      diag_prompt=args.prompt)
             error = ""
         except LLMUnavailable as e:
             print(f"\n중단: {e}\n같은 명령을 다시 실행하면 이어서 돕니다.", flush=True)
@@ -133,7 +146,7 @@ def main(argv=None) -> int:
         print(f"  {len(done) + k}/{len(done) + len(todo)} 완료  (남은 시간 약 {eta / 60:.0f}분)", flush=True)
 
     # 사람 채점용 표 (정답 원인 포함 — 예비 사용 평가 뒤에 열 것)
-    labels = {(p.id, r["file"]): r for p, r in bugs(set(args.sources))}
+    labels = {(p.id, r["file"]): r for p, r in pool}
     with open(out, encoding="utf-8") as f, open(review, "w", encoding="utf-8-sig", newline="") as g:
         w = csv.writer(g)
         w.writerow(["problem", "bug", "label_type", "label_note", "diag_type", "diag_line", "explanation", "fix_hint",
