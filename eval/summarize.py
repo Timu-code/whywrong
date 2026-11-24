@@ -54,6 +54,7 @@ def write_model_summary(results, out):
         "mean_llm_time_per_bug",
     ]
     model_summary = model_table[columns]
+    model_summary.attrs["size"] = experiment_size(common_results) if len(common_results) else (0, 0)
     model_summary.to_csv(out / "rq3_model_size.csv")
     return model_summary
 
@@ -76,71 +77,170 @@ def method_model_labels(index):
     ]
 
 
-def save_rate_chart(fig, ax, path, title, xlabel, ylabel, labels):
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
-    ax.set_xticks(range(len(labels)), labels)
-    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-    ax.set_ylim(bottom=0)
-    ax.legend()
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
+# ---------------------------------------------------------------- 그래프
+# 방법 순서와 색은 모든 그래프에서 같다 (색은 방법을 따라가고, 순위를 따라가지 않는다).
+# 앞 3개는 전문가 생성기 없음, 뒤 2개는 전문가 생성기 있음 (실험의 비교 구도).
+# 색은 파스텔 채우기 + 같은 색 계열의 진한 테두리. 파스텔은 흰 배경 대비가 낮아서
+# 테두리로 막대 모양을 잡고, 모든 막대에 값을 적고, 방법 이름을 축이나 범례에 항상 적는다.
+METHOD_ORDER = ["random", "llm", "llm_random", "edge", "hybrid"]
+METHOD_COLOR = {
+    "random": "#9ec5f4",
+    "llm": "#f8b596",
+    "llm_random": "#93d9bf",
+    "edge": "#f5d27e",
+    "hybrid": "#f1a6c4",
+}
+METHOD_EDGE = {
+    "random": "#3f7fcc",
+    "llm": "#d9673a",
+    "llm_random": "#2f9e74",
+    "edge": "#b98a1c",
+    "hybrid": "#cf5f8c",
+}
+NO_EXPERT = {"random", "llm", "llm_random"}
+TEXT = "#1f1f1d"
+TEXT_SOFT = "#5f5e5a"
+GRID = "#ecebe7"
+# 획이 또렷한 나눔고딕을 먼저 쓰고, 없으면 맑은 고딕 (Noto Sans KR 가변 글꼴은 가장 가는 굵기로 그려져서 뺌)
+FONTS = ["NanumGothic", "Malgun Gothic", "DejaVu Sans"]
+SURFACE = "#ffffff"
+
+
+def style_axes(ax):
+    """가는 회색 가로 격자만 남기고 위·오른쪽 테두리를 없앤다."""
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(GRID)
+    ax.set_axisbelow(True)
+    ax.yaxis.grid(True, color=GRID, linewidth=0.8)
+    ax.tick_params(colors=TEXT_SOFT, length=0, labelsize=11)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    ax.set_ylim(0, 1.2)               # 100% 막대 위에 값 글자와 구분 이름이 들어갈 자리
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+
+
+def label_bars(ax, bars, values, errors=None):
+    """막대 위에 백분율 값을 적는다 (오차 막대가 있으면 그 위에)."""
+    for i, (bar, value) in enumerate(zip(bars, values)):
+        if pd.isna(value):
+            continue
+        top = value + (errors[i] if errors is not None and not pd.isna(errors[i]) else 0)
+        ax.text(bar.get_x() + bar.get_width() / 2, top + 0.02, f"{value:.0%}",
+                ha="center", va="bottom", fontsize=11, fontweight="bold", color=TEXT)
+
+
+def main_model(results):
+    """AI 방법에서 가장 많이 돌린 모델 (본 실험 모델). 비교용 모델은 rq3 그래프에서만 보여 준다."""
+    ai = results.loc[results["model"].ne("-")]
+    return ai["model"].value_counts().idxmax() if len(ai) else None
+
+
+def short_model(model):
+    """'qwen2.5-coder:3b' → '3B'"""
+    return str(model).split(":")[-1].upper()
+
+
+def model_family(model):
+    """'qwen2.5-coder:3b' → 'qwen2.5-coder'"""
+    return str(model).split(":")[0]
+
+
+LEVEL_KO = {"easy": "쉬움", "medium": "보통", "hard": "어려움"}
+
+
+def finish(fig, path, title, subtitle):
+    fig.suptitle(title, x=0.02, y=0.975, ha="left", fontsize=18, fontweight="bold", color=TEXT)
+    fig.text(0.02, 0.885, subtitle, ha="left", fontsize=11.5, color=TEXT_SOFT)
+    fig.tight_layout(rect=(0, 0, 1, 0.86))
+    fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
 
 
-def add_grouped_bars(ax, data):
-    if data.shape[1] == 0:
-        return
-    width = 0.8 / data.shape[1]
-    for index, column in enumerate(data.columns):
-        offset = (index - (data.shape[1] - 1) / 2) * width
-        positions = [position + offset for position in range(len(data))]
-        ax.bar(positions, data[column], width=width, label=column)
-
-
 def write_charts(results, method_table, difficulty_table, model_table, out):
-    plt.rcParams["font.family"] = ["Malgun Gothic", "DejaVu Sans"]
+    plt.rcParams["font.family"] = FONTS
+    plt.rcParams["axes.unicode_minus"] = False
 
     seed_count, bug_count = experiment_size(results)
     run_label = f"시드 {seed_count}개, 버그 {bug_count}개"
+    model = main_model(results)
+    model_note = f" · AI 모델 {model_family(model)} {short_model(model)}" if model else ""
 
-    labels = method_model_labels(method_table.index)
-    fig, ax = plt.subplots(figsize=(max(8, len(labels) * 1.5), 5))
-    ax.bar(
-        range(len(labels)),
-        method_table["kill_rate_mean"],
-        yerr=method_table["kill_rate_std"],
-        capsize=4,
-        label="평균 발견율 ± 표준편차",
-    )
-    save_rate_chart(
-        fig, ax, out / "rq1_bar.png",
-        f"방법별 발견율 ({run_label})", "방법과 모델", "발견율", labels,
-    )
+    # 본 실험 모델과 AI를 안 쓰는 방법만 (다른 모델은 rq3 그래프에서 비교)
+    main = results.loc[results["model"].isin(["-", model])]
+    methods = [m for m in METHOD_ORDER if m in set(main["method"])]
 
-    difficulties = [
-        level for level in ["easy", "medium", "hard"]
-        if level in difficulty_table.index
-    ]
+    # rq1: 방법별 발견율 (평균 ± 시드 간 표준편차)
+    rows = method_table.reset_index()
+    rows = rows.loc[rows["model"].isin(["-", model])].set_index("method").reindex(methods)
     fig, ax = plt.subplots(figsize=(8, 5))
-    add_grouped_bars(ax, difficulty_table.reindex(difficulties))
-    save_rate_chart(
-        fig, ax, out / "rq2_difficulty.png",
-        f"난이도별 발견율 ({run_label})", "난이도", "발견율", difficulties,
-    )
+    style_axes(ax)
+    errors = rows["kill_rate_std"].fillna(0).tolist()
+    show_err = any(e > 0 for e in errors)
+    bars = ax.bar(range(len(methods)), rows["kill_rate_mean"], width=0.6,
+                  color=[METHOD_COLOR[m] for m in methods], edgecolor=[METHOD_EDGE[m] for m in methods],
+                  linewidth=1.4,
+                  yerr=errors if show_err else None, capsize=4,
+                  error_kw={"ecolor": TEXT_SOFT, "elinewidth": 1})
+    label_bars(ax, bars, rows["kill_rate_mean"].tolist(), errors if show_err else None)
+    ax.set_xticks(range(len(methods)), methods, color=TEXT, fontsize=12, fontweight="bold")
+    ax.set_ylabel("발견율", color=TEXT_SOFT, fontsize=12)
+    split = sum(m in NO_EXPERT for m in methods)
+    if 0 < split < len(methods):     # 전문가 생성기 없음 | 있음 구분선
+        ax.axvline(split - 0.5, color=GRID, linewidth=1.5, linestyle="--")
+        ax.text((split - 1) / 2, 1.14, "전문가 생성기 없음", ha="center", fontsize=11, color=TEXT_SOFT)
+        ax.text(split + (len(methods) - split - 1) / 2, 1.14, "전문가 생성기 있음", ha="center",
+                fontsize=11, color=TEXT_SOFT)
+    note = " · 오차 막대: 시드 간 표준편차" if show_err else ""
+    finish(fig, out / "rq1_bar.png", "방법별 발견율",
+           f"발견율: 반례를 찾은 버그의 비율 · {run_label}{model_note}{note}")
 
-    model_rates = model_table[["kill_rate", "invalid_rate"]].rename(
-        columns={"kill_rate": "발견율", "invalid_rate": "무효 입력 비율"}
-    )
-    labels = method_model_labels(model_rates.index)
-    fig, ax = plt.subplots(figsize=(max(8, len(labels) * 1.5), 5))
-    add_grouped_bars(ax, model_rates)
-    save_rate_chart(
-        fig, ax, out / "rq3_model.png",
-        f"모델별 발견율과 무효 입력 비율 ({run_label})",
-        "방법과 모델", "비율", labels,
-    )
+    # rq2: 난이도별 발견율 (방법마다 같은 색)
+    levels = [lv for lv in ["easy", "medium", "hard"] if lv in set(main["difficulty"])]
+    rate = main.pivot_table(index="difficulty", columns="method", values="found", aggfunc="mean")
+    count = main.drop_duplicates(["problem", "bug"]).groupby("difficulty").size()
+    fig, ax = plt.subplots(figsize=(max(8, 2.6 * len(levels)), 5))
+    style_axes(ax)
+    width = 0.8 / max(1, len(methods))
+    for i, m in enumerate(methods):
+        xs = [k + (i - (len(methods) - 1) / 2) * width for k in range(len(levels))]
+        vals = [rate.at[lv, m] if m in rate.columns else float("nan") for lv in levels]
+        bars = ax.bar(xs, vals, width=width * 0.88, color=METHOD_COLOR[m], edgecolor=METHOD_EDGE[m],
+                      linewidth=1.4, label=m)
+        label_bars(ax, bars, vals)
+    ax.set_xticks(range(len(levels)), [f"{LEVEL_KO.get(lv, lv)}\n(버그 {count.get(lv, 0)}개)" for lv in levels], color=TEXT,
+                  fontsize=12, fontweight="bold")
+    ax.set_ylabel("발견율", color=TEXT_SOFT, fontsize=12)
+    ax.legend(frameon=False, ncol=len(methods), loc="upper center", bbox_to_anchor=(0.5, -0.16),
+              labelcolor=TEXT, fontsize=12)
+    finish(fig, out / "rq2_difficulty.png", "난이도별 발견율", f"{run_label}{model_note}")
+
+    # rq3: 모델 크기별 발견율과 무효 입력 비율 (서로 다른 지표라 축을 하나씩 따로 그린다)
+    table = model_table.reset_index()
+    if table.empty:
+        return
+    size = lambda name: float(short_model(name).rstrip("B") or 0)   # noqa: E731  1.5B < 3B < 7B
+    models = sorted(table["model"].unique(), key=size)
+    ai_methods = [m for m in METHOD_ORDER if m in set(table["method"])]
+    fig, axes = plt.subplots(1, 2, figsize=(max(9, 3.2 * len(models)), 4.8), sharey=True)
+    width = 0.8 / max(1, len(ai_methods))
+    for ax, column, name in zip(axes, ["kill_rate", "invalid_rate"], ["발견율 (높을수록 좋음)", "무효 입력 비율 (낮을수록 좋음)"]):
+        style_axes(ax)
+        for i, m in enumerate(ai_methods):
+            sub = table.loc[table["method"].eq(m)].set_index("model").reindex(models)
+            xs = [k + (i - (len(ai_methods) - 1) / 2) * width for k in range(len(models))]
+            bars = ax.bar(xs, sub[column], width=width * 0.88, color=METHOD_COLOR[m],
+                          edgecolor=METHOD_EDGE[m], linewidth=1.4, label=m)
+            label_bars(ax, bars, sub[column].tolist())
+        ax.set_xticks(range(len(models)), [short_model(x) for x in models], color=TEXT, fontsize=12,
+                      fontweight="bold")
+        ax.set_title(name, fontsize=13, fontweight="bold", color=TEXT, loc="left")
+        ax.set_xlabel("AI 모델 크기 (매개변수 수)", color=TEXT_SOFT, fontsize=11)
+    axes[1].legend(frameon=False, loc="upper right", labelcolor=TEXT, fontsize=12)
+    seeds, bugs = model_table.attrs.get("size", (0, 0))
+    finish(fig, out / "rq3_model.png", "AI 모델 크기별 발견율과 무효 입력 비율",
+           f"{model_family(models[0])} · 모든 모델이 똑같이 돌린 버그 {bugs}개, 시드 {seeds}개만 비교"
+           " · 무효 입력: 규칙에 안 맞아 버려진 AI 입력")
 
 
 def write_summary(results, inputs, git_tags, out):
@@ -149,15 +249,18 @@ def write_summary(results, inputs, git_tags, out):
     input_text = ", ".join(f"`{Path(path).name}`" for path in inputs)
     tag_text = ", ".join(f"`{tag}`" for tag in git_tags) or "기록 없음"
     method_text = ", ".join(f"`{method}`" for method in methods)
+    models = sorted(m for m in results["model"].dropna().unique() if m != "-")
+    model_text = ", ".join(f"`{m}`" for m in models) or "없음"
 
     lines = [
         "# 실험 결과 요약",
         "",
-        f"- 입력 파일 — {input_text}",
-        f"- Git 태그 — {tag_text}",
-        f"- 시드 수 — {seed_count}개",
-        f"- 버그 수 — {bug_count}개",
-        f"- 방법 {len(methods)}개 — {method_text}",
+        f"- 입력 파일: {input_text}",
+        f"- Git 태그: {tag_text}",
+        f"- 시드 수: {seed_count}개",
+        f"- 버그 수: {bug_count}개",
+        f"- 방법 {len(methods)}개: {method_text}",
+        f"- AI 모델 {len(models)}개: {model_text}",
     ]
     (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
