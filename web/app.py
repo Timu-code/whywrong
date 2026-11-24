@@ -22,8 +22,11 @@ from __future__ import annotations
 import csv
 import io
 import json
+import mimetypes
 import os
 import re
+
+mimetypes.add_type("font/woff2", ".woff2")   # Windows에 등록이 없으면 글꼴이 octet-stream으로 나간다
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

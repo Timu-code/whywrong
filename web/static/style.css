@@ -1,4 +1,16 @@
 /* WhyWrong — 채점된 연습장: 남색 잉크로 쓴 종이 위에, 틀린 곳만 빨간 펜으로 표시한다. */
+
+/* Pretendard (SIL OFL 1.1, fonts/LICENSE.txt). 오프라인에서도 되도록 CDN 대신 파일을 함께 둔다.
+   가변 글꼴 하나로 모든 굵기를 쓴다. */
+@font-face {
+  font-family: "Pretendard";
+  src: url("fonts/PretendardVariable.woff2") format("woff2-variations"),
+       url("fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --paper: #fbfcfe;
   --grid: #e6ecf4;
@@ -107,6 +119,7 @@ textarea, select {
 }
 textarea { width: 100%; padding: 12px 14px; resize: vertical; }
 textarea.code { font-family: var(--mono); font-size: 14px; line-height: 1.55; tab-size: 4; min-height: 380px; }
+textarea::placeholder { font-family: var(--font); color: #8a94a6; }   /* 안내 문구는 코드 글꼴이 아니라 본문 글꼴로 */
 select { padding: 8px 10px; }
 
 .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin-top: 14px; }
