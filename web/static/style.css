@@ -35,6 +35,8 @@ body {
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.6;
+  word-break: keep-all;          /* 한국어를 글자 중간이 아니라 띄어쓰기에서 줄바꿈 */
+  overflow-wrap: break-word;     /* 띄어쓰기 없는 긴 낱말만 어쩔 수 없을 때 끊음 */
   /* 연습장 모눈 */
   background-color: var(--paper);
   background-image:
@@ -65,7 +67,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
 h1 { font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 8px; }
 h2 { font-size: 22px; margin: 28px 0 12px; }
 h3 { font-size: 16px; margin: 0 0 8px; }
-.lead { color: var(--ink-soft); margin: 0 0 28px; max-width: 62ch; }
+.lead { color: var(--ink-soft); margin: 0 0 28px; }
+.step { margin: 0 0 4px; color: var(--ink-soft); font-weight: 600; }
 .source { color: var(--ink-soft); font-size: 14px; margin: 0 0 16px; }
 
 /* 종이 한 장 */
@@ -82,7 +85,8 @@ pre {
   font-size: 14px;
   line-height: 1.55;
   white-space: pre-wrap;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: anywhere;       /* 코드는 긴 줄도 칸 안에서 끊는다 */
 }
 .summary { font-size: 15px; line-height: 1.7; }
 .summary p { margin: 0 0 10px; max-width: 70ch; }
@@ -118,7 +122,7 @@ textarea, select {
   border: 1px solid var(--line); border-radius: 4px;
 }
 textarea { width: 100%; padding: 12px 14px; resize: vertical; }
-textarea.code { font-family: var(--mono); font-size: 14px; line-height: 1.55; tab-size: 4; min-height: 380px; }
+textarea.code { font-family: var(--mono); font-size: 14px; line-height: 1.55; tab-size: 4; height: clamp(200px, calc(100vh - 360px), 460px); }
 textarea::placeholder { font-family: var(--font); color: #8a94a6; }   /* 안내 문구는 코드 글꼴이 아니라 본문 글꼴로 */
 select { padding: 8px 10px; }
 
@@ -158,7 +162,7 @@ button.copy { padding: 2px 10px; font-size: 13px; font-weight: 600; color: var(-
 .cols .output pre.plain { font-size: 14px; font-weight: 400; line-height: 1.55; }
 /* 기대 출력과 다른 줄: 빨간 펜 물결 밑줄 */
 .wrong { color: var(--pen); text-decoration: underline wavy var(--pen); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.diag code { font-family: var(--mono); font-size: 0.92em; padding: 1px 5px; background: #f2f5fa; border-radius: 3px; }
+.diag code { overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.92em; padding: 1px 5px; background: #f2f5fa; border-radius: 3px; }
 
 /* 원인 진단: 채점 메모 (빨간 여백선) */
 .diag { margin-top: 20px; padding: 14px 20px; background: var(--panel); border-left: 4px solid var(--pen); border-radius: 0 4px 4px 0; }
@@ -167,7 +171,7 @@ button.copy { padding: 2px 10px; font-size: 13px; font-weight: 600; color: var(-
 .diag .hint { color: var(--ink-soft); }
 .meta { color: var(--ink-soft); font-size: 13px; margin-top: 14px; }
 .error { color: var(--pen); font-weight: 600; margin: 16px 0; white-space: pre-wrap; }
-.code-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 6px; }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
 .code-head .field { margin: 0; }
 label.inline { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 

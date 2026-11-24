@@ -16,7 +16,8 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROMPTS_DIR = os.path.join(ROOT, "prompts")
 LOG_PATH = os.path.join(ROOT, "logs", "llm_calls.jsonl")
-OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+# localhost가 아니라 127.0.0.1: Windows에서 localhost는 IPv6(::1)를 먼저 시도해 요청마다 약 2초가 더 걸렸다 (11/25 측정)
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 DEFAULT_MODEL = "qwen2.5-coder:3b"
 
 
