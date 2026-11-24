@@ -129,6 +129,9 @@ select { padding: 8px 10px; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin-top: 14px; }
 .controls label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
 .hint { color: var(--ink-soft); font-size: 14px; margin: 8px 0 0; }
+.hints { margin-top: 12px; }
+.hints .hint { margin: 2px 0 0; }
+.error-sub { font-weight: 400; }
 
 button {
   font: inherit; font-weight: 700; cursor: pointer;
