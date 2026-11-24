@@ -103,3 +103,19 @@ def test_counterexample_kept_when_llm_down(monkeypatch):
     code = open("problems/P01_boj2559_window/bugs/repro_01.py", encoding="utf-8").read()
     rec = explain("P01", code, method="edge", model="qwen2.5-coder:1.5b")
     assert rec["found"] and rec["cex_input"] and rec["diag_error"] == "Ollama 꺼짐"
+
+
+def test_retry_link_refills_previous_submission(client):
+    from web.models import Job, Submission, db
+    with client.application.app_context():
+        s = Submission(problem_id="P01", code="print(42)\n", method="edge", model="qwen2.5-coder:1.5b", lang="python")
+        db.session.add(s)
+        db.session.flush()
+        j = Job(submission_id=s.id, status="done")
+        db.session.add(j)
+        db.session.commit()
+        jid = j.id
+    assert f"again={jid}" in client.get(f"/jobs/{jid}").get_data(as_text=True)
+    html = client.get(f"/submit/P01?again={jid}").get_data(as_text=True)
+    assert "print(42)" in html and 'value="edge" selected' in html
+    assert "print(42)" not in client.get(f"/submit/P02?again={jid}").get_data(as_text=True)   # 다른 문제면 채우지 않음

@@ -6,7 +6,7 @@
 {% include "_result.html" %}
 <details id="code-box"><summary>제출한 코드 보기</summary><pre class="numbered" id="sub-code">{% for line in sub.code.splitlines() %}<span class="ln">{{ line }}</span>
 {% endfor %}</pre></details>
-<p><a href="{{ url_for('submit_page', pid=sub.problem_id) }}">{{ sub.problem_id }} 문제로 돌아가 다시 찾기</a></p>
+<p><a href="{{ url_for('submit_page', pid=sub.problem_id, again=job.id) }}">이 코드를 고쳐서 다시 찾기</a></p>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='job.js') }}"></script>

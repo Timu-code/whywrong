@@ -117,7 +117,14 @@ def create_app(db_url: str | None = None) -> Flask:
             p = load_problem(pid)
         except KeyError:
             abort(404)
-        return render_template("submit.html", p=p, ollama_ok=llm_available())
+        # 결과 화면의 "다시 찾기"(?again=<작업 번호>)로 왔으면 그때 낸 코드·언어·방법·모델을 채운다
+        prev = {}
+        again = request.args.get("again", type=int)
+        job = db.session.get(Job, again) if again else None
+        if job and job.submission.problem_id == p.id:
+            s = job.submission
+            prev = {"code": s.code, "lang": s.lang, "method": s.method, "model": s.model}
+        return render_template("submit.html", p=p, ollama_ok=llm_available(), **prev)
 
     @app.get("/jobs/<int:job_id>")
     def job_page(job_id):

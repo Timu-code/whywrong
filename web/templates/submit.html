@@ -37,7 +37,7 @@
   // 두 번 눌러 같은 작업이 두 번 들어가지 않게 막고, 고른 방법·모델을 다음 방문 때 기억한다.
   const form = document.getElementById("submit-form");
   const keep = ["lang", "method", "model"];
-  {% if not error %}
+  {% if not error and not code %}
   try { keep.forEach(n => { const v = localStorage.getItem("ww-" + n); if (v && form.elements[n].querySelector(`option[value="${v}"]`)) form.elements[n].value = v; }); } catch (e) {}
   {% endif %}
   form.addEventListener("submit", () => {
