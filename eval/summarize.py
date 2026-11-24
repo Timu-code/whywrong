@@ -16,7 +16,8 @@ def write_model_summary(results, out):
         & results["model"].ne("")
     ]
 
-    case_keys = ["problem", "bug", "seed"]
+    # 방법도 기준에 넣는다: 3B에만 있는 방법(llm_random)이 섞이지 않게
+    case_keys = ["method", "problem", "bug", "seed"]
     model_count = ai_results["model"].nunique()
     models_per_case = ai_results.groupby(case_keys)["model"].transform("nunique")
     common_results = ai_results.loc[models_per_case.eq(model_count)]
@@ -61,6 +62,11 @@ def experiment_size(results):
     seed_count = results["seed"].nunique()
     bug_count = results[["problem", "bug"]].drop_duplicates().shape[0]
     return seed_count, bug_count
+
+
+def method_model_label(method, model):
+    """표 열·그래프 범례용 이름: 'hybrid (3b)', AI를 안 쓰는 방법은 'edge'."""
+    return method if model == "-" else f"{method} ({str(model).split(':')[-1]})"
 
 
 def method_model_labels(index):
@@ -196,12 +202,14 @@ def main():
     }
     breakdown_tables = {}
     for column, filename in breakdowns.items():
+        # 모델이 여러 개인 결과를 함께 넣어도 섞이지 않게 방법과 모델로 나눈다
         breakdown = results.pivot_table(
             index=column,
-            columns="method",
+            columns=["method", "model"],
             values="found",
             aggfunc="mean",
         )
+        breakdown.columns = [method_model_label(m, mo) for m, mo in breakdown.columns]
         breakdown.to_csv(out / filename)
         breakdown_tables[column] = breakdown
 
@@ -209,7 +217,7 @@ def main():
 
     found_results = results.loc[results["found"]]
     size_columns = ["cex_size_raw", "cex_size_min"]
-    minimize_table = found_results.groupby("method")[size_columns].median()
+    minimize_table = found_results.groupby(["method", "model"])[size_columns].median()
     minimize_table.to_csv(out / "minimize.csv")
 
     write_charts(results, table, breakdown_tables["difficulty"], model_table, out)
