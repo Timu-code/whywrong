@@ -1,0 +1,10 @@
+method,model,cex_size_raw,cex_size_min
+edge,-,8.0,8.0
+hybrid,qwen2.5-coder:1.5b,10.0,10.0
+hybrid,qwen2.5-coder:3b,10.0,10.0
+hybrid,qwen2.5-coder:7b,7.0,7.0
+llm,qwen2.5-coder:1.5b,10.0,10.0
+llm,qwen2.5-coder:3b,7.0,7.0
+llm,qwen2.5-coder:7b,7.0,7.0
+llm_random,qwen2.5-coder:3b,10.0,10.0
+random,-,12.0,12.0

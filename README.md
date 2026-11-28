@@ -61,6 +61,7 @@ python eval/diag_eval.py --model qwen2.5-coder:3b
 
 # 결과 표·그래프
 python eval/summarize.py results/raw/exp_main.jsonl.gz results/raw/exp_model_1_5b.jsonl.gz results/raw/exp_model_7b.jsonl.gz --out results/main
+python eval/crosscheck.py                # 표의 숫자를 따로 다시 계산해 검산
 
 # 점검
 python tools/self_check.py               # 시스템 정확성 검증

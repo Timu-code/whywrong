@@ -98,6 +98,23 @@ METHOD_EDGE = {
     "hybrid": "#cf5f8c",
 }
 NO_EXPERT = {"random", "llm", "llm_random"}
+METHOD_DESC = {
+    "random": "무작위",
+    "llm": "AI만",
+    "llm_random": "AI + 무작위",
+    "edge": "경계값",
+    "hybrid": "AI + 경계값\n+ 무작위",
+}
+
+
+def method_tick(m):
+    """가로축 이름: 코드 이름 + 한국어 설명 두 줄."""
+    return f"{m}\n{METHOD_DESC.get(m, '')}"
+
+
+def method_legend(m):
+    """범례 이름: 'llm_random (AI + 무작위)'."""
+    return f"{m} ({METHOD_DESC.get(m, '').replace(chr(10), ' ')})"
 TEXT = "#1f1f1d"
 TEXT_SOFT = "#5f5e5a"
 GRID = "#ecebe7"
@@ -120,14 +137,14 @@ def style_axes(ax):
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
 
 
-def label_bars(ax, bars, values, errors=None):
+def label_bars(ax, bars, values, errors=None, fontsize=11):
     """막대 위에 백분율 값을 적는다 (오차 막대가 있으면 그 위에)."""
     for i, (bar, value) in enumerate(zip(bars, values)):
         if pd.isna(value):
             continue
         top = value + (errors[i] if errors is not None and not pd.isna(errors[i]) else 0)
         ax.text(bar.get_x() + bar.get_width() / 2, top + 0.02, f"{value:.0%}",
-                ha="center", va="bottom", fontsize=11, fontweight="bold", color=TEXT)
+                ha="center", va="bottom", fontsize=fontsize, fontweight="bold", color=TEXT)
 
 
 def main_model(results):
@@ -149,10 +166,11 @@ def model_family(model):
 LEVEL_KO = {"easy": "쉬움", "medium": "보통", "hard": "어려움"}
 
 
-def finish(fig, path, title, subtitle):
+def finish(fig, path, title, subtitle, bottom=0.0):
     fig.suptitle(title, x=0.02, y=0.975, ha="left", fontsize=18, fontweight="bold", color=TEXT)
-    fig.text(0.02, 0.885, subtitle, ha="left", fontsize=11.5, color=TEXT_SOFT)
-    fig.tight_layout(rect=(0, 0, 1, 0.86))
+    lines = subtitle.count("\n") + 1
+    fig.text(0.02, 0.915, subtitle, ha="left", va="top", fontsize=11.5, color=TEXT_SOFT, linespacing=1.5)
+    fig.tight_layout(rect=(0, bottom, 1, 0.87 - 0.045 * (lines - 1)))
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
 
@@ -173,7 +191,7 @@ def write_charts(results, method_table, difficulty_table, model_table, out):
     # rq1: 방법별 발견율 (평균 ± 시드 간 표준편차)
     rows = method_table.reset_index()
     rows = rows.loc[rows["model"].isin(["-", model])].set_index("method").reindex(methods)
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(9, 5.4))
     style_axes(ax)
     errors = rows["kill_rate_std"].fillna(0).tolist()
     show_err = any(e > 0 for e in errors)
@@ -183,37 +201,48 @@ def write_charts(results, method_table, difficulty_table, model_table, out):
                   yerr=errors if show_err else None, capsize=4,
                   error_kw={"ecolor": TEXT_SOFT, "elinewidth": 1})
     label_bars(ax, bars, rows["kill_rate_mean"].tolist(), errors if show_err else None)
-    ax.set_xticks(range(len(methods)), methods, color=TEXT, fontsize=12, fontweight="bold")
-    ax.set_ylabel("발견율", color=TEXT_SOFT, fontsize=12)
+    ax.set_xticks(range(len(methods)), [method_tick(m) for m in methods], color=TEXT, fontsize=11.5,
+                  fontweight="bold")
+    ax.set_ylabel("반례 발견율", color=TEXT_SOFT, fontsize=12)
     split = sum(m in NO_EXPERT for m in methods)
-    if 0 < split < len(methods):     # 전문가 생성기 없음 | 있음 구분선
+    if 0 < split < len(methods):     # 문제별 경계값 생성기 없음 | 있음 구분선
         ax.axvline(split - 0.5, color=GRID, linewidth=1.5, linestyle="--")
-        ax.text((split - 1) / 2, 1.14, "전문가 생성기 없음", ha="center", fontsize=11, color=TEXT_SOFT)
-        ax.text(split + (len(methods) - split - 1) / 2, 1.14, "전문가 생성기 있음", ha="center",
+        ax.text((split - 1) / 2, 1.14, "문제별 경계값 생성기 없음", ha="center", fontsize=11, color=TEXT_SOFT)
+        ax.text(split + (len(methods) - split - 1) / 2, 1.14, "문제별 경계값 생성기 있음", ha="center",
                 fontsize=11, color=TEXT_SOFT)
     note = " · 오차 막대: 시드 간 표준편차" if show_err else ""
-    finish(fig, out / "rq1_bar.png", "방법별 발견율",
-           f"발견율: 반례를 찾은 버그의 비율 · {run_label}{model_note}{note}")
+    finish(fig, out / "rq1_bar.png", "방법별 반례 발견율",
+           f"실험 ① · 같은 예산(입력 200개 또는 60초)으로 반례를 찾은 버그의 비율\n{run_label}{model_note}{note}")
 
     # rq2: 난이도별 발견율 (방법마다 같은 색)
     levels = [lv for lv in ["easy", "medium", "hard"] if lv in set(main["difficulty"])]
     rate = main.pivot_table(index="difficulty", columns="method", values="found", aggfunc="mean")
     count = main.drop_duplicates(["problem", "bug"]).groupby("difficulty").size()
-    fig, ax = plt.subplots(figsize=(max(8, 2.6 * len(levels)), 5))
+    fig, ax = plt.subplots(figsize=(max(9, 0.65 * len(methods) * len(levels) + 1.5), 5))   # 막대 수에 맞춰 넓혀 값 글자가 겹치지 않게
     style_axes(ax)
     width = 0.8 / max(1, len(methods))
     for i, m in enumerate(methods):
         xs = [k + (i - (len(methods) - 1) / 2) * width for k in range(len(levels))]
         vals = [rate.at[lv, m] if m in rate.columns else float("nan") for lv in levels]
         bars = ax.bar(xs, vals, width=width * 0.88, color=METHOD_COLOR[m], edgecolor=METHOD_EDGE[m],
-                      linewidth=1.4, label=m)
-        label_bars(ax, bars, vals)
+                      linewidth=1.4, label=method_legend(m))
+        label_bars(ax, bars, vals, fontsize=9.5 if len(methods) > 3 else 11)
+    # 어려움 구간의 TLE 버그: 무작위 입력이 작아서 '어려움'으로 분류될 뿐, 큰 입력이면 바로 드러난다
+    if "hard" in levels:
+        hard = main.loc[main["difficulty"].eq("hard")].drop_duplicates(["problem", "bug"])
+        n_tle = int(hard["bug_type"].eq("TLE").sum())
+        if n_tle:
+            k = levels.index("hard")
+            ax.text(k - 0.2, 0.62, f"TLE 버그 {n_tle}개 포함\n(큰 입력에서만 드러남)", ha="center",
+                    fontsize=10, color=TEXT_SOFT)
     ax.set_xticks(range(len(levels)), [f"{LEVEL_KO.get(lv, lv)}\n(버그 {count.get(lv, 0)}개)" for lv in levels], color=TEXT,
                   fontsize=12, fontweight="bold")
-    ax.set_ylabel("발견율", color=TEXT_SOFT, fontsize=12)
+    ax.set_ylabel("반례 발견율", color=TEXT_SOFT, fontsize=12)
     ax.legend(frameon=False, ncol=len(methods), loc="upper center", bbox_to_anchor=(0.5, -0.16),
-              labelcolor=TEXT, fontsize=12)
-    finish(fig, out / "rq2_difficulty.png", "난이도별 발견율", f"{run_label}{model_note}")
+              labelcolor=TEXT, fontsize=11)
+    finish(fig, out / "rq2_difficulty.png", "버그 난이도별 반례 발견율",
+           "실험 ② · 난이도: 무작위 입력 1,000개 중 틀리는 비율 (쉬움 10% 초과, 보통 1~10%, 어려움 1% 미만)"
+           f"\n{run_label}{model_note}")
 
     # rq3: 모델 크기별 발견율과 무효 입력 비율 (서로 다른 지표라 축을 하나씩 따로 그린다)
     table = model_table.reset_index()
@@ -230,17 +259,19 @@ def write_charts(results, method_table, difficulty_table, model_table, out):
             sub = table.loc[table["method"].eq(m)].set_index("model").reindex(models)
             xs = [k + (i - (len(ai_methods) - 1) / 2) * width for k in range(len(models))]
             bars = ax.bar(xs, sub[column], width=width * 0.88, color=METHOD_COLOR[m],
-                          edgecolor=METHOD_EDGE[m], linewidth=1.4, label=m)
+                          edgecolor=METHOD_EDGE[m], linewidth=1.4, label=method_legend(m))
             label_bars(ax, bars, sub[column].tolist())
         ax.set_xticks(range(len(models)), [short_model(x) for x in models], color=TEXT, fontsize=12,
                       fontweight="bold")
         ax.set_title(name, fontsize=13, fontweight="bold", color=TEXT, loc="left")
-        ax.set_xlabel("AI 모델 크기 (매개변수 수)", color=TEXT_SOFT, fontsize=11)
-    axes[1].legend(frameon=False, loc="upper right", labelcolor=TEXT, fontsize=12)
+        ax.set_xlabel("AI 모델 크기 (매개변수 수, B = 10억 개)", color=TEXT_SOFT, fontsize=11)
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, ncol=len(ai_methods), loc="lower center",
+               bbox_to_anchor=(0.5, 0.0), labelcolor=TEXT, fontsize=11)
     seeds, bugs = model_table.attrs.get("size", (0, 0))
-    finish(fig, out / "rq3_model.png", "AI 모델 크기별 발견율과 무효 입력 비율",
-           f"{model_family(models[0])} · 모든 모델이 똑같이 돌린 버그 {bugs}개, 시드 {seeds}개만 비교"
-           " · 무효 입력: 규칙에 안 맞아 버려진 AI 입력")
+    finish(fig, out / "rq3_model.png", "AI 모델 크기별 반례 발견율과 무효 입력 비율",
+           f"실험 ③ · {model_family(models[0])} · 세 모델이 모두 돌린 같은 버그 {bugs}개(무작위 표본), 시드 {seeds}개\n"
+           "무효 입력: AI가 만든 입력 중 문제 규칙에 안 맞아 버려진 비율"
+           + (" · hybrid는 경계값 생성기가 함께 돌아 모두 100%" if "hybrid" in ai_methods else ""), bottom=0.1)
 
 
 def write_summary(results, inputs, git_tags, out):

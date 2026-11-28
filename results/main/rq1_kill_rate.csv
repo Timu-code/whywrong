@@ -1,0 +1,10 @@
+method,model,kill_rate_mean,kill_rate_std,first_hit_exec_median,runs
+edge,-,1.0,0.0,1.0,396
+hybrid,qwen2.5-coder:1.5b,1.0,0.0,1.0,132
+hybrid,qwen2.5-coder:3b,1.0,0.0,1.0,396
+hybrid,qwen2.5-coder:7b,1.0,0.0,1.0,30
+llm,qwen2.5-coder:1.5b,0.7878787878787878,0.0,1.0,132
+llm,qwen2.5-coder:3b,0.7626262626262627,0.028569970957032204,1.0,396
+llm,qwen2.5-coder:7b,0.9,0.0,1.0,30
+llm_random,qwen2.5-coder:3b,0.9368686868686869,0.0035712463696291096,1.0,396
+random,-,0.9166666666666666,0.0,1.0,396
