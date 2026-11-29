@@ -3,7 +3,7 @@
 사용:
     python eval/diag_eval.py --model qwen2.5-coder:3b
     python eval/diag_eval.py --model qwen2.5-coder:1.5b --sources repro mut
-    python eval/diag_eval.py --summary results/raw/diag_qwen2.5-coder_3b.jsonl   # 요약만 다시 출력
+    python eval/diag_eval.py --summary results/raw/diag_qwen2.5-coder_3b.jsonl.gz   # 요약만 다시 출력 (압축본도 읽음)
 
 - 반례는 edge 방법(결정적, 시드 0)으로 찾는다. 진단 대상은 "찾은 반례"이므로 반례 찾기 방법과는 독립적이다.
 - 한 줄 = 버그 1개. 결과: results/raw/diag_<모델>.jsonl (중단 후 다시 실행하면 이어서 돈다)
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
 import os
 import sys
@@ -50,7 +51,8 @@ def bugs(sources: set[str]) -> list[tuple]:
 
 def summarize(path: str) -> dict:
     rows = []
-    with open(path, encoding="utf-8") as f:
+    opener = gzip.open if path.endswith(".gz") else open   # 저장소에는 압축본(.jsonl.gz)을 둔다
+    with opener(path, "rt", encoding="utf-8") as f:
         for line in f:
             r = json.loads(line)
             if not r.get("error"):
@@ -150,13 +152,13 @@ def main(argv=None) -> int:
     with open(out, encoding="utf-8") as f, open(review, "w", encoding="utf-8-sig", newline="") as g:
         w = csv.writer(g)
         w.writerow(["problem", "bug", "label_type", "label_note", "diag_type", "diag_line", "explanation", "fix_hint",
-                    "judge(맞음/부분/틀림)", "judge2(교차 판정)"])
+                    "judge(맞음/부분/틀림)"])
         for line in f:
             r = json.loads(line)
             if r.get("found"):
                 lab = labels.get((r["problem"], r["bug"]), {})
                 w.writerow([r["problem"], r["bug"], r["label_type"], lab.get("note", ""), r.get("diag_type"),
-                            r.get("diag_line"), r.get("explanation"), r.get("fix_hint"), "", ""])
+                            r.get("diag_line"), r.get("explanation"), r.get("fix_hint"), ""])
     print(f"\n사람 채점용 표: {review}  (정답 원인 포함 — 예비 사용 평가를 마친 뒤에 여세요)")
     summarize(out)
     return 0
