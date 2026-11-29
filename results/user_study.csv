@@ -1,0 +1,9 @@
+﻿order,problem,bug,condition,seconds,gave_up,used_tool_count,grade,label_type,label_line,tool_found_cex,ai_type,ai_line,ai_explanation_ok,note
+1,P04,repro_02.py,none,296.9,1,0,포기,LOGIC,11,,,,,
+2,P02,repro_03.py,tool,156.4,0,1,맞음,IO,13,yes,IO,11,no,AI 설명은 틀렸지만(s[x-1] 이야기) 반례의 기대·실제 출력(2⏎2 대 2 2)을 보고 출력 형식 문제를 정확히 짚음
+3,P10,repro_03.py,tool,244.2,0,2,틀림,LOGIC,6,yes,LOGIC,10,no,AI 설명(W·B 위치가 바뀜, 틀림)을 그대로 따름. 실제 원인은 맨 왼쪽 위 8x8만 검사함
+4,P08,repro_03.py,none,433.7,1,0,포기,LOGIC,9,,,,,
+5,P07,repro_02.py,tool,83.0,0,1,틀림,LOGIC,6,yes,LOGIC,9,no,AI 설명(w <= cap을 w < cap으로, 틀림)을 그대로 따름. 실제 원인은 가치/무게 비율 그리디가 최적해를 보장하지 않음
+6,P09,repro_01.py,none,468.8,1,0,포기,TLE,8,,,,,
+7,P06,repro_02.py,tool,239.6,0,2,부분,LOGIC,8,yes,LOGIC,8,no,틀린 줄(8행 점화식)은 맞혔지만 원인(연속 세 계단 조건 누락)은 적지 않음
+8,P05,repro_01.py,none,471.0,1,0,포기,LOGIC,7,,,,,
