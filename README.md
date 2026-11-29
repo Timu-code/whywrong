@@ -121,6 +121,8 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 | `gen.py`, `validate.py` | 입력 생성기, 입력 검증기 |
 | `bugs/` | 오답 코드와 `labels.csv`(원인 유형, 틀린 줄, 난이도) |
 
+새 문제를 추가하는 방법은 [docs/add_problem.md](docs/add_problem.md)에 있습니다.
+
 출처: [Baekjoon Online Judge](https://www.acmicpc.net). 문제 원문의 저작권은 원 출제자와 각 권리자에게 있다. `problem.md`는 입출력 조건만 직접 요약한 것이고, 테스트 데이터는 `gen.py`로 직접 만든다.
 
 ## 구성
