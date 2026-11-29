@@ -101,6 +101,7 @@ def create_app(db_url: str | None = None) -> Flask:
     with app.app_context():
         db.create_all()
         add_missing_columns()
+        jobs.close_orphans()
     # 이 PC에 컴파일러·런타임이 있는 언어만 고를 수 있게 한다 (서버 시작 때 한 번 확인)
     langs = available_langs()
 

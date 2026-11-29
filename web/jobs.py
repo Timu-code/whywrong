@@ -68,11 +68,11 @@ def _loop(app) -> None:
             db.session.commit()
 
 
-def wait_idle(timeout: float = 120.0) -> bool:
-    """테스트용: 큐가 빌 때까지 기다린다."""
-    t0 = time.perf_counter()
-    while time.perf_counter() - t0 < timeout:
-        if _queue.unfinished_tasks == 0 or _queue.empty():
-            return True
-        time.sleep(0.1)
-    return False
+def close_orphans() -> int:
+    """서버 시작 때 호출: 지난 실행에서 끝나지 못한 작업을 오류로 닫는다.
+    큐는 메모리에만 있어서, 서버가 꺼지면 대기·실행 중이던 작업은 다시 처리되지 않고 화면이 계속 기다린다."""
+    n = Job.query.filter(Job.status.in_(["queued", "running"])).update(
+        {"status": "error", "error": "서버가 다시 시작되어 중단되었습니다. 다시 찾아 주세요.", "finished_at": now()},
+        synchronize_session=False)
+    db.session.commit()
+    return n

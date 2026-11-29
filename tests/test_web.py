@@ -119,3 +119,22 @@ def test_retry_link_refills_previous_submission(client):
     html = client.get(f"/submit/P01?again={jid}").get_data(as_text=True)
     assert "print(42)" in html and 'value="edge" selected' in html
     assert "print(42)" not in client.get(f"/submit/P02?again={jid}").get_data(as_text=True)   # 다른 문제면 채우지 않음
+
+
+def test_restart_closes_unfinished_jobs(tmp_path):
+    # 서버가 꺼지면 메모리 큐에 있던 작업은 사라진다. 다시 켤 때 오류로 닫아야 화면이 끝없이 기다리지 않는다.
+    from web.models import Job, Submission, db
+    url = "sqlite:///" + str(tmp_path / "r.db")
+    app = create_app(url)
+    with app.app_context():
+        for st in ("queued", "running", "done"):
+            s = Submission(problem_id="P01", code="print(0)", method="random")
+            db.session.add(s)
+            db.session.flush()
+            db.session.add(Job(submission_id=s.id, status=st, result_json="{}" if st == "done" else None))
+        db.session.commit()
+    app2 = create_app(url)
+    c = app2.test_client()
+    got = [c.get(f"/api/jobs/{i}").get_json() for i in (1, 2, 3)]
+    assert [j["status"] for j in got] == ["error", "error", "done"]
+    assert "다시 시작" in got[0]["message"]
