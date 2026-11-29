@@ -2,6 +2,8 @@
 
 알고리즘 문제의 오답 코드에서 **실행으로 검증된 최소 반례**와 **틀린 이유**를 찾아 주는 도구. 입력 후보는 무작위·경계값 생성과 로컬 LLM(Ollama)으로 만든다.
 
+![결과 화면: 반례 입력, 기대 출력과 실제 출력, AI 추정 원인](docs/screenshots/4_result_ai.png)
+
 ## 개요
 
 | 단계 | 내용 |
@@ -38,6 +40,8 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m pytest -q        # 설치 확인
 .venv\Scripts\python -m web.app          # 웹 → http://127.0.0.1:5000
 ```
+
+> **주의:** 제출한 코드는 이 PC에서 그대로 실행된다(시간 제한만 있고 메모리 제한·격리는 없음). 서버는 이 PC(`127.0.0.1`)에서만 접속되게 열리며, 다른 사람이 접속할 수 있게 공개하지 않는다.
 
 LLM 방법과 원인 진단에는 [Ollama](https://ollama.com)가 필요하다.
 ```
@@ -93,6 +97,10 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 | ③ AI 모델 크기 | `exp_model_1_5b`, `exp_model_7b` | `raw/exp_model_*.jsonl.gz` → `rq3_model_size.csv` |
 | ④ 원인 진단 정확도 | `eval/diag_eval.py` | `raw/diag_qwen2.5-coder_3b.jsonl.gz` → `diag_review_qwen2.5-coder_3b.csv` (설명 채점) |
 | 시스템 정확성 검증 | `tools/self_check.py` | `self_check.csv` |
+| AI 생성 오류 분석 | `eval/ai_errors.py` (본 실험 AI 호출 기록) | `ai_errors.txt` |
+| 예비 사용 평가 | 웹 `/study/<참가자>/1` | `user_study.csv`, `user_study.md` |
+
+예비 실험 설정도 `configs/`에 남겨 두었다: `smoke`(동작 확인), `timing`(실행 시간 측정), `prompt_v1`·`prompt_v2`(입력 생성 프롬프트 비교), `pilot_hard`(어려운 버그 예비 실험). 구조 그림은 `docs/figures/`(`docs/make_figures.py`로 생성), 화면 캡처는 `docs/screenshots/`에 있다.
 
 결과 한 줄의 형식은 [docs/interfaces.md](docs/interfaces.md) 참고. 본 실험 결과는 gzip으로 압축해 두었고 `summarize.py`가 그대로 읽는다.
 
@@ -141,6 +149,6 @@ problems/     문제 패키지
 prompts/      LLM 프롬프트
 configs/      실험 설정
 results/      결과 표, 본 실험 결과
-docs/         형식 문서, 예비 사용 평가 배정표
+docs/         형식 문서, 문제 추가 가이드, 구조 그림, 화면 캡처, 예비 사용 평가 배정표
 tests/        테스트
 ```
