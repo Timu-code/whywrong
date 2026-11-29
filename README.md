@@ -1,6 +1,6 @@
 # WhyWrong
 
-알고리즘 문제의 오답 코드에서 **실행으로 검증된 최소 반례**와 **틀린 이유**를 찾아 주는 도구. 입력 후보는 무작위·경계값 생성과 로컬 LLM(Ollama)으로 만든다.
+알고리즘 문제의 오답 코드에서 **실행으로 검증된 최소 반례**와 **틀린 이유**를 찾아 주는 도구다. 입력 후보는 무작위·경계값 생성과 로컬 LLM(Ollama)으로 만든다.
 
 ![결과 화면: 반례 입력, 기대 출력과 실제 출력, AI 추정 원인](docs/screenshots/4_result_ai.png)
 
@@ -9,10 +9,10 @@
 | 단계 | 내용 |
 |---|---|
 | 후보 생성 | 무작위, 문제별 경계값, LLM이 코드의 의심 지점을 보고 만든 입력 |
-| 입력 검증 | 문제별 `validate.py`로 제약을 어긴 입력을 버린다. LLM이 만든 입력도 마찬가지다. |
+| 입력 검증 | 문제별 `validate.py`로 제약을 어긴 입력 제거 (LLM이 만든 입력 포함) |
 | 차분 실행 | 오답 코드와 정답 코드를 같은 입력으로 실행해 출력 다름(WA), 시간 초과(TLE), 실행 오류(RE)를 반례로 판정 |
-| 최소화 | 여전히 틀리는 가장 작은 입력으로 줄인다. |
-| 원인 진단 | 실패 유형 규칙 + LLM 설명. 원인 유형은 BOUND, INIT, CASE, LOGIC, TLE, RTE, IO |
+| 최소화 | 여전히 틀리는 가장 작은 입력으로 축소 |
+| 원인 진단 | 실패 유형 규칙 + LLM 설명 (원인 유형: BOUND, INIT, CASE, LOGIC, TLE, RTE, IO) |
 | 웹 | 코드 제출 → 진행 상황 → 반례·원인 표시, 제출 기록, 예비 사용 평가 |
 
 **방법:** 문제별 경계값 생성기(`edge`)에는 문제를 아는 사람의 지식이 들어 있으므로, 그런 생성기가 없을 때와 있을 때로 나눠 비교한다.
@@ -25,7 +25,7 @@
 | 전문가 생성기 있음 | `edge` | 작은 크기·특수한 값과 최대 크기·극단값 |
 | | `hybrid` | LLM 입력 먼저, 남은 예산은 `edge` → `random` |
 
-**평가:** 같은 실행 예산(200회 또는 60초)에서의 반례 발견율과 난이도별 발견율, LLM 무효 입력 비율, 원인 진단 정확도.
+**평가:** 같은 실행 예산(200회 또는 60초)에서의 반례 발견율과 난이도별 발견율, LLM 무효 입력 비율, 원인 진단 정확도를 비교한다.
 
 ## 시작하기
 
@@ -49,6 +49,7 @@ ollama pull qwen2.5-coder:3b
 ollama pull qwen2.5-coder:1.5b           # 모델 크기 비교용
 ollama pull qwen2.5-coder:7b             # 모델 크기 비교용
 ```
+웹의 AI 모델 선택지에는 위 세 모델과 함께, 이 PC의 Ollama에 설치된 다른 모델(예: `ollama pull llama3.2:3b`)도 자동으로 나온다. 실험은 qwen2.5-coder로만 했다.
 
 ## 사용법
 
@@ -61,6 +62,7 @@ python -m src.pipeline --problem P01 --code problems/P01_boj2559_window/bugs/rep
 
 # 실험 (끊기면 같은 명령으로 이어서 실행)
 python eval/run_eval.py --config configs/exp_main.yaml
+powershell -ExecutionPolicy Bypass -File tools\run_configs.ps1 prompt_v3   # 여러 설정을 차례로 (밤새 실행용)
 python eval/diag_eval.py --model qwen2.5-coder:3b
 
 # 결과 표·그래프
@@ -85,7 +87,7 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 0
 ```
 
-**웹:** Python, C, C++, Java(클래스 이름 `Main`), JavaScript, TypeScript 코드를 낼 수 있고, 그 PC에 설치된 언어만 선택지에 나온다. 예비 사용 평가는 `/study/<참가자>/1`, 결과 내려받기는 `/study/export`.
+**웹:** Python, C, C++, Java(클래스 이름 `Main`), JavaScript, TypeScript 코드를 낼 수 있고(기본 Python), 그 PC에 설치된 언어만 선택지에 나온다. 예비 사용 평가는 `/study/<참가자>/1`에서 하고, 결과는 `/study/export`에서 내려받는다.
 
 ## 실험과 결과 파일
 
@@ -97,16 +99,17 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 | ③ AI 모델 크기 | `exp_model_1_5b`, `exp_model_7b` | `raw/exp_model_*.jsonl.gz` → `rq3_model_size.csv` |
 | ④ 원인 진단 정확도 | `eval/diag_eval.py` | `raw/diag_qwen2.5-coder_3b.jsonl.gz` → `diag_review_qwen2.5-coder_3b.csv` (설명 채점) |
 | 시스템 정확성 검증 | `tools/self_check.py` | `self_check.csv` |
+| 예산을 줄였을 때 (천장 효과 확인) | `eval/run_eval.py`, 예산 5·10·20 | `budget_check.md`, `raw/budget_check.jsonl.gz` |
 | AI 생성 오류 분석 | `eval/ai_errors.py` (본 실험 AI 호출 기록) | `ai_errors.txt` |
 | 예비 사용 평가 | 웹 `/study/<참가자>/1` | `user_study.csv`, `user_study.md` |
 
 예비 실험 설정도 `configs/`에 남겨 두었다: `smoke`(동작 확인), `timing`(실행 시간 측정), `prompt_v1`·`prompt_v2`(입력 생성 프롬프트 비교), `pilot_hard`(어려운 버그 예비 실험). 구조 그림은 `docs/figures/`(`docs/make_figures.py`로 생성), 화면 캡처는 `docs/screenshots/`에 있다.
 
-결과 한 줄의 형식은 [docs/interfaces.md](docs/interfaces.md) 참고. 본 실험 결과는 gzip으로 압축해 두었고 `summarize.py`가 그대로 읽는다.
+결과 한 줄의 형식은 [docs/interfaces.md](docs/interfaces.md)에 있다. 본 실험 결과는 gzip으로 압축해 두었고 `summarize.py`가 그대로 읽는다.
 
 ## 문제와 버그
 
-백준 문제 10개마다 재현 버그 3개(흔한 실수를 사람이 재현)와 변이 버그(정답 코드에 실수를 한 군데씩 자동으로 넣음)를 둔다. 평가 버그는 재현 30개 + 변이 102개 = 132개.
+백준 문제 10개마다 재현 버그 3개(흔한 실수를 사람이 재현)와 변이 버그(정답 코드에 실수를 한 군데씩 자동으로 넣음)를 둔다. 평가 버그는 재현 30개 + 변이 102개 = 132개다.
 
 | ID | 문제 | 유형 | 재현 버그 |
 |---|---|---|---|
@@ -129,7 +132,7 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 | `gen.py`, `validate.py` | 입력 생성기, 입력 검증기 |
 | `bugs/` | 오답 코드와 `labels.csv`(원인 유형, 틀린 줄, 난이도) |
 
-새 문제를 추가하는 방법은 [docs/add_problem.md](docs/add_problem.md)에 있습니다.
+새 문제를 추가하는 방법은 [docs/add_problem.md](docs/add_problem.md)에 있다.
 
 출처: [Baekjoon Online Judge](https://www.acmicpc.net). 문제 원문의 저작권은 원 출제자와 각 권리자에게 있다. `problem.md`는 입출력 조건만 직접 요약한 것이고, 테스트 데이터는 `gen.py`로 직접 만든다.
 
