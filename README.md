@@ -91,7 +91,7 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 |---|---|---|
 | ①② 방법 비교, 유형·난이도별 | `exp_main` | `raw/exp_main.jsonl.gz` → `rq1_kill_rate.csv`, `rq2_by_type.csv`, `rq2_by_difficulty.csv` |
 | ③ AI 모델 크기 | `exp_model_1_5b`, `exp_model_7b` | `raw/exp_model_*.jsonl.gz` → `rq3_model_size.csv` |
-| ④ 원인 진단 정확도 | `eval/diag_eval.py` | `diag_review_qwen2.5-coder_3b.csv` |
+| ④ 원인 진단 정확도 | `eval/diag_eval.py` | `raw/diag_qwen2.5-coder_3b.jsonl.gz` → `diag_review_qwen2.5-coder_3b.csv` (설명 채점) |
 | 시스템 정확성 검증 | `tools/self_check.py` | `self_check.csv` |
 
 결과 한 줄의 형식은 [docs/interfaces.md](docs/interfaces.md) 참고. 본 실험 결과는 gzip으로 압축해 두었고 `summarize.py`가 그대로 읽는다.
