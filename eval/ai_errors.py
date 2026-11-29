@@ -1,6 +1,7 @@
 """본 실험 AI 호출 기록에서 무효 입력을 다시 검증해 이유를 유형별로 센다 (보고서 7.4절).
 
     python eval/ai_errors.py ../whywrong-exp/logs/llm_calls.jsonl --model qwen2.5-coder:3b
+    python eval/ai_errors.py logs/llm_calls.jsonl --prompt gen_v3          # 프롬프트 개선 재측정
 
 호출 기록(logs/llm_calls.jsonl)에는 AI 답 원문만 있으므로, 입력을 꺼내 문제별 validate.py로 다시 검사한다.
 """
@@ -34,6 +35,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("log")
     ap.add_argument("--model", default="qwen2.5-coder:3b")
+    ap.add_argument("--prompt", help="프롬프트 버전만 (예: gen_v2, gen_v3). 생략하면 전부")
     ap.add_argument("--per-problem", type=int, default=10**6, help="문제마다 검사할 호출 수 (기본: 전부)")
     a = ap.parse_args(argv)
 
@@ -47,7 +49,8 @@ def main(argv=None) -> int:
         for line in f:
             r = json.loads(line)
             m = re.search(r"^# (P\d\d)\.", r["prompt"], re.M)
-            if r["model"] != a.model or not m or seen[m.group(1)] >= a.per_problem:
+            if (r["model"] != a.model or not m or seen[m.group(1)] >= a.per_problem
+                    or (a.prompt and r.get("prompt_version") != a.prompt)):
                 continue
             pid = m.group(1)
             try:

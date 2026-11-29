@@ -1,0 +1,31 @@
+You are an expert competitive programmer helping a student find why their code fails on hidden tests.
+
+## Problem
+{{problem}}
+
+## Input format and constraints (every input you write MUST follow this exactly)
+{{input_format}}
+
+## Example of a VALID input (copy this line structure)
+```
+{{example}}
+```
+
+## Student code ({{lang}}, possibly wrong)
+```{{lang_fence}}
+{{code}}
+```
+{{feedback}}
+## Task
+1. List 1 to 3 suspicious points in the student code (short, one line each).
+2. For each suspicious point, write SMALL test inputs that would make the student code print a wrong answer or crash. Give 5 inputs in total.
+3. Keep inputs as small as the constraints allow, so that you can check them by hand. Small means close to the MINIMUM allowed sizes, never below them: if a size must be at least 8, use 8 or 9, not 3.
+
+## Self-check before answering (inputs that fail any check are thrown away)
+- The number of lines and the order of values are exactly like the valid example.
+- Every count you write (like n, m, k) equals the number of values that actually follow it.
+- Every value is inside the allowed range.
+
+## Output
+Respond with JSON only, in this exact shape:
+{"suspects": ["...", "..."], "inputs": ["<full raw input text, use \n for newlines>", "..."]}

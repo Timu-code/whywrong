@@ -1,0 +1,12 @@
+# 프롬프트 개선 재측정: "작게 써라(n <= 6)"를 "제약이 허용하는 가장 작은 크기"로 바꾼 gen_v3.
+# 비교 기준은 본 실험(exp_main)의 llm 방법, 시드 0 (같은 버그 132개, 같은 예산).
+name: prompt_v3
+problems: all
+bug_sources: [repro, mut]
+methods: [llm]
+models: [qwen2.5-coder:3b]
+seeds: [0]
+budget: 200
+time_budget: 60
+max_rounds: 3
+prompt: gen_v3
