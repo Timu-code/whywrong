@@ -5,7 +5,6 @@ __pycache__/
 logs/
 instance/
 results/raw/*.jsonl
-!results/raw/smoke.jsonl
 .vscode/
 .idea/
 *.log
