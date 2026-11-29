@@ -26,16 +26,37 @@ function markWrongLines(expected, actual) {
   });
 }
 
-// 원인 진단이 가리킨 줄을 코드에서 표시한다 (결과 화면의 제출 코드, 사용자 실험의 과제 코드).
+// AI가 지목한 줄을 코드에서 점선으로 표시한다(추정이라 확정된 오류와 구분). n이 없으면 표시를 지운다.
 function markLine(n) {
   const pre = document.getElementById("sub-code") || document.getElementById("code");
-  if (!pre || !n) return;
-  pre.querySelectorAll(".ln.hit").forEach(el => el.classList.remove("hit"));
-  const line = pre.querySelectorAll(".ln")[n - 1];
+  if (!pre) return;
+  pre.querySelectorAll(".ln.ai-hit").forEach(el => el.classList.remove("ai-hit"));
+  const line = n ? pre.querySelectorAll(".ln")[n - 1] : null;
   if (!line) return;
-  line.classList.add("hit");
+  line.classList.add("ai-hit");
   const box = document.getElementById("code-box");
   if (box) box.open = true;
+}
+
+// 반례를 한 문장으로 요약한다. 출력이 짧으면 값을 그대로, 길면 밑줄 안내로.
+function cexSummary(r) {
+  const el = document.getElementById("r-summary");
+  el.textContent = "";
+  const short = (s) => s && s.trim().length <= 40 && !s.trim().includes("\n");
+  if (r.fail_status === "WA" && short(r.expected) && short(r.actual)) {
+    withCode(el, `이 입력을 넣으면 정답은 \`${r.expected.trim()}\`인데 코드는 \`${r.actual.trim()}\`을(를) 출력합니다.`);
+  } else if (r.fail_status === "WA") {
+    el.textContent = "이 입력에서 기대 출력과 다른 줄을 빨간 밑줄로 표시했습니다.";
+  } else if (r.fail_status === "TLE") {
+    el.textContent = "이 입력에서 코드가 제한 시간 안에 끝나지 않습니다. 입력 크기에 비해 느린 방법을 쓰고 있지 않은지 보세요.";
+  } else if (r.fail_status === "RE") {
+    const last = (r.actual || "").trim().split("\n").pop() || "";
+    withCode(el, last ? `이 입력에서 코드가 \`${last}\`(으)로 멈춥니다.` : "이 입력에서 코드가 실행 중 오류로 멈춥니다.");
+  }
+  const tip = document.createElement("span");
+  tip.className = "tip";
+  tip.textContent = " 먼저 이 반례로 코드를 직접 따라가 보세요.";
+  el.append(tip);
 }
 
 function showResult(r) {
@@ -46,10 +67,12 @@ function showResult(r) {
   const diag = document.getElementById("r-diag");
   if (!r.found) {
     setText("r-title", `입력 ${r.execs}개를 확인했지만 틀리는 입력을 찾지 못했습니다.`);
+    setText("r-summary", "");
     cols.hidden = true;
     diag.hidden = true;
   } else {
     setText("r-title", VERDICT[r.fail_status] || `반례를 찾았습니다 (${r.fail_status})`);
+    cexSummary(r);
     cols.hidden = false;
     setText("r-input", r.cex_input || "");
     setText("r-expected", r.expected || "");
@@ -73,18 +96,37 @@ function showResult(r) {
       p.textContent = r.diag_error;
       diag.append(h, p);
     } else if (!diag.hidden) {
+      // 실행 결과 규칙으로 확정된 유형(시간 초과·실행 오류·출력 형식)과 AI 추정을 나눠 보여 준다.
       const h = document.createElement("h3");
-      h.textContent = `원인: ${r.diag_type_ko || r.diag_type || "판단하지 못함"}` + (r.diag_line ? ` (${r.diag_line}행)` : "");
-      const p1 = withCode(document.createElement("p"), r.explanation);
-      const p2 = withCode(document.createElement("p"), r.fix_hint ? `고치는 방법: ${r.fix_hint}` : "");
-      p2.className = "hint";
-      diag.append(h, p1, p2);
-      markLine(r.diag_line);
-      if (r.diag_line && (document.getElementById("sub-code") || document.getElementById("code"))) {
-        const p3 = document.createElement("p");
-        p3.className = "hint";
-        p3.textContent = `AI가 지목한 ${r.diag_line}행을 코드에 표시했습니다. AI의 판단이라 틀릴 수 있습니다.`;
-        diag.append(p3);
+      h.textContent = "원인";
+      diag.append(h);
+      if (r.diag_rule_ko) {
+        const ok = document.createElement("p");
+        ok.className = "confirmed";
+        ok.innerHTML = '<span class="tag">실행으로 확인</span> ';
+        ok.append(r.diag_rule_ko);
+        diag.append(ok);
+      }
+      if (r.explanation || r.fix_hint) {
+        // AI 설명은 접어 둔다: 열어야 보이고, 연 동안만 지목한 줄을 코드에 표시한다.
+        const ai = document.createElement("details");
+        ai.className = "ai-guess";
+        const sum = document.createElement("summary");
+        const guessType = r.diag_rule_ko ? "" : (r.diag_type_ko ? ` · ${r.diag_type_ko}` : "");
+        sum.innerHTML = '<span class="tag tag-ai">AI 추정</span> ';
+        sum.append(`AI의 원인 설명 보기${guessType}${r.diag_line ? ` · ${r.diag_line}행` : ""} (틀릴 수 있음)`);
+        const p1 = withCode(document.createElement("p"), r.explanation);
+        const p2 = withCode(document.createElement("p"), r.fix_hint ? `고치는 방법: ${r.fix_hint}` : "");
+        p2.className = "hint";
+        ai.append(sum, p1, p2);
+        if (r.diag_line && (document.getElementById("sub-code") || document.getElementById("code"))) {
+          const p3 = document.createElement("p");
+          p3.className = "hint";
+          p3.textContent = `AI가 지목한 ${r.diag_line}행을 코드에 점선으로 표시했습니다.`;
+          ai.append(p3);
+        }
+        ai.addEventListener("toggle", () => markLine(ai.open ? r.diag_line : null));
+        diag.append(ai);
       }
     }
   }

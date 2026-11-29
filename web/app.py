@@ -222,6 +222,7 @@ def create_app(db_url: str | None = None) -> Flask:
         if job.status == "done":
             res = json.loads(job.result_json)
             res["diag_type_ko"] = TYPE_KO.get(res.get("diag_type") or "", "")
+            res["diag_rule_ko"] = TYPE_KO.get(res.get("diag_rule") or "", "")   # 실행 결과 규칙으로 확정된 유형
             return jsonify({"status": "done", "result": res})
         if job.status == "error":
             return jsonify({"status": "error", "message": job.error})

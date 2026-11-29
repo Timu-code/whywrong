@@ -165,10 +165,21 @@ button.copy { padding: 2px 10px; font-size: 13px; font-weight: 600; color: var(-
 .cols .output pre.plain { font-size: 14px; font-weight: 400; line-height: 1.55; }
 /* 기대 출력과 다른 줄: 빨간 펜 물결 밑줄 */
 .wrong { color: var(--pen); text-decoration: underline wavy var(--pen); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.diag code { overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.92em; padding: 1px 5px; background: #f2f5fa; border-radius: 3px; }
+.diag code, .cex-summary code { overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.92em; padding: 1px 5px; background: #f2f5fa; border-radius: 3px; }
 
-/* 원인 진단: 채점 메모 (빨간 여백선) */
-.diag { margin-top: 20px; padding: 14px 20px; background: var(--panel); border-left: 4px solid var(--pen); border-radius: 0 4px 4px 0; }
+/* 반례 한 문장 요약: 결과 표 바로 위 */
+.cex-summary { margin: -6px 0 16px; font-size: 16.5px; max-width: 80ch; }
+.cex-summary .tip { color: var(--ink-soft); font-size: 14px; }
+
+/* 원인 진단: 확정(실행으로 확인)과 AI 추정을 나눠 보여 준다 */
+.diag { margin-top: 20px; padding: 14px 20px; background: var(--panel); border-left: 4px solid var(--line); border-radius: 0 4px 4px 0; }
+.diag .tag { display: inline-block; padding: 1px 8px; margin-right: 4px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  color: #1f6b43; background: #e3f3ea; }
+.diag .tag-ai { color: #2b4f9e; background: #e7eefb; }
+.diag .confirmed { font-weight: 600; }
+.ai-guess { margin: 10px 0 0; }
+.ai-guess summary { cursor: pointer; color: var(--ink-soft); font-weight: 600; }
+.ai-guess[open] { padding: 10px 14px; border: 1px dashed #9db4e6; border-radius: 4px; background: #f7f9fe; }
 .diag h3 { font-size: 17px; margin-bottom: 6px; }
 .diag p { margin: 4px 0; max-width: 72ch; }
 .diag .hint { color: var(--ink-soft); }
@@ -198,9 +209,9 @@ pre.numbered .ln::before {
   text-align: right; color: var(--ink-soft); border-right: 2px solid var(--margin-line);
   user-select: none;
 }
-/* 원인 진단이 가리킨 줄: 빨간 펜으로 표시 */
-pre.numbered .ln.hit { display: inline-block; width: 100%; background: #fdecec; }
-pre.numbered .ln.hit::before { color: var(--pen); font-weight: 700; border-right-color: var(--pen); }
+/* AI가 지목한 줄: 추정이라 확정된 오류(빨간 펜)와 구분해 파란 점선으로 */
+pre.numbered .ln.ai-hit { display: inline-block; width: 100%; background: #eef3fb; outline: 1.5px dashed #6f8fd6; outline-offset: -1px; }
+pre.numbered .ln.ai-hit::before { color: var(--blue); font-weight: 700; }
 
 @media (max-width: 820px) {
   .split, .cols { grid-template-columns: 1fr; }
