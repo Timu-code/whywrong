@@ -1,4 +1,5 @@
 """웹 서버 테스트 (Flask 테스트 클라이언트, LLM 없이 random 방법)."""
+import re
 import time
 
 import pytest
@@ -138,3 +139,31 @@ def test_restart_closes_unfinished_jobs(tmp_path):
     got = [c.get(f"/api/jobs/{i}").get_json() for i in (1, 2, 3)]
     assert [j["status"] for j in got] == ["error", "error", "done"]
     assert "다시 시작" in got[0]["message"]
+
+
+def test_model_choices_follow_installed_models(client, monkeypatch):
+    # Ollama에 설치된 다른 모델도 고를 수 있고, 임베딩 전용 모델과 이 PC에 없는 모델은 빠진다.
+    import web.app as wa
+    monkeypatch.setattr(wa, "installed_models", lambda: ["llama3.2:3b", "qwen2.5-coder:3b"])
+    page = client.get("/submit/P01").get_data(as_text=True)
+    opts = re.findall(r'<option value="([^"]+)"[^>]*?( selected)?>([^<]*)', page.split('name="model"')[1].split("</select>")[0])
+    assert [o[0] for o in opts] == ["qwen2.5-coder:1.5b", "qwen2.5-coder:3b", "qwen2.5-coder:7b", "llama3.2:3b"]
+    assert [o[0] for o in opts if o[1]] == ["qwen2.5-coder:3b"]                     # 기본 선택은 3B 하나
+    assert opts[1][2] == "qwen2.5-coder:3b (추천)" and opts[3][2] == "llama3.2:3b"   # 이름은 그대로, 실험 모델만 꼬리표
+    assert "설치된 다른 모델" in page and "입력이 버려지거나" in page and "영어로" in page
+    bad = client.post("/api/submit", json={"problem_id": "P01", "code": "print(1)", "method": "random", "model": "gpt-4o"})
+    assert bad.status_code == 400 and "없는 모델" in bad.get_json()["error"]
+    monkeypatch.setattr(wa, "installed_models", lambda: [])                    # Ollama가 꺼져 있어도 실험 모델은 보인다
+    assert 'value="qwen2.5-coder:7b"' in client.get("/submit/P01").get_data(as_text=True)
+
+
+def test_malformed_requests_get_400_not_500(client):
+    # 값이 문자열이 아니거나 본문이 JSON 객체가 아니면 서버 오류(500)가 아니라 400으로 거절한다
+    bad = [("/api/submit", {"problem_id": "P01", "code": {"value": "print(1)"}, "method": "random"}),
+           ("/api/submit", ["P01"]),
+           ("/api/study/start", {"subject": "TEST", "order": "x"}),
+           ("/api/study/start", ["TEST", 1]),
+           ("/api/study/answer", {"subject": 3, "order": 1})]
+    for url, body in bad:
+        r = client.post(url, json=body)
+        assert r.status_code == 400, (url, body, r.status_code)

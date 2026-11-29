@@ -36,6 +36,7 @@ if ROOT not in sys.path:
 from flask import Flask, Response, abort, jsonify, redirect, render_template, request, url_for  # noqa: E402
 from markupsafe import Markup, escape  # noqa: E402
 
+from src.llm import DEFAULT_MODEL, installed_models  # noqa: E402
 from src.llm import is_available as llm_available  # noqa: E402
 from src.pipeline import TYPE_KO  # noqa: E402
 from src.problem import list_problems, load_problem  # noqa: E402
@@ -50,9 +51,31 @@ ASSIGNMENT = os.path.join(STUDY_KIT, "assignment.csv")
 METHODS = ["hybrid", "llm_random", "random", "edge", "llm"]
 METHOD_KO = {"hybrid": "AI + 경계값 + 무작위 (추천)", "llm_random": "AI + 무작위", "random": "무작위", "edge": "경계값",
              "llm": "AI만"}
+# 실험에 쓴 모델. Ollama가 꺼져 있어도 이 셋은 선택지에 둔다 (찾기를 누르면 그때 "Ollama가 꺼져 있음" 안내).
 MODELS = ["qwen2.5-coder:1.5b", "qwen2.5-coder:3b", "qwen2.5-coder:7b"]
+# 모델 선택 화면의 꼬리표와 한 줄 안내 (근거: 실험 ③ results/main/rq3_model_size.csv)
+MODEL_INFO = {
+    "qwen2.5-coder:1.5b": ("빠름", "가장 빠르지만 원인 설명을 영어로 쓰는 경우가 있습니다."),
+    "qwen2.5-coder:3b": ("추천", "실험에 사용한 기본 모델입니다. 메모리를 약 3GB 사용합니다."),
+    "qwen2.5-coder:7b": ("느림", "입력 규칙을 가장 잘 지키지만 3B보다 느리고 메모리를 약 6GB 사용합니다."),
+}
+OTHER_MODEL_NOTE = "모델에 따라 형식에 맞지 않는 답이 많아 입력이 버려지거나, 원인 설명이 영어로 나올 수 있습니다."
 MAX_CODE = 100_000   # 글자 수. 반례 찾기 대상은 알고리즘 풀이 한 파일이라 이보다 클 일이 없다.
 STUDY_METHOD, STUDY_MODEL = "hybrid", "qwen2.5-coder:3b"   # 사용자 실험 설정 (1.5B는 원인 설명을 영어로 쓰는 경우가 있어 3B)
+
+
+def model_choices() -> list[str]:
+    """실험 모델 셋 + 이 PC의 Ollama에 설치된 다른 모델 (임베딩 전용 모델은 llm.installed_models에서 이미 뺌)."""
+    return MODELS + [m for m in installed_models() if m not in MODELS]
+
+
+def model_label(m: str) -> str:
+    """선택지 이름: 모델 이름 그대로, 실험 모델에는 꼬리표 (예: 'qwen2.5-coder:3b (추천)')."""
+    return f"{m} ({MODEL_INFO[m][0]})" if m in MODEL_INFO else m
+
+
+def model_note(m: str) -> str:
+    return MODEL_INFO[m][1] if m in MODEL_INFO else OTHER_MODEL_NOTE
 
 
 def md_lite(text: str) -> Markup:
@@ -107,7 +130,9 @@ def create_app(db_url: str | None = None) -> Flask:
 
     @app.context_processor
     def _globals():
-        return {"TYPE_KO": TYPE_KO, "METHODS": METHODS, "METHOD_KO": METHOD_KO, "MODELS": MODELS,
+        return {"TYPE_KO": TYPE_KO, "METHODS": METHODS, "METHOD_KO": METHOD_KO, "model_choices": model_choices,
+                "model_label": model_label, "model_note": model_note, "MODELS": MODELS,
+                "DEFAULT_MODEL": DEFAULT_MODEL,
                 "LANGS": LANGS, "AVAILABLE_LANGS": langs}
 
     # ------------------------------------------------------------------ 화면
@@ -143,7 +168,7 @@ def create_app(db_url: str | None = None) -> Flask:
         for s in subs:
             res = json.loads(s.job.result_json) if s.job and s.job.result_json else {}
             rows.append({"s": s, "job": s.job, "found": res.get("found"), "fail": res.get("fail_status"),
-                         "type": res.get("diag_type")})
+                         "type": res.get("diag_type"), "diag_failed": bool(res.get("diag_error"))})
         return render_template("history.html", rows=rows)
 
     @app.get("/study/<subject>/<int:order>")
@@ -187,10 +212,14 @@ def create_app(db_url: str | None = None) -> Flask:
     @app.post("/api/submit")
     def api_submit():
         d = request.get_json(force=True, silent=True) or request.form
+        if not hasattr(d, "get"):
+            return jsonify({"error": "요청 형식이 올바르지 않습니다."}), 400
         pid, code = d.get("problem_id", ""), d.get("code", "")
         method = d.get("method", "hybrid")
         model = d.get("model") or None          # AI를 안 쓰는 방법도 원인 진단에는 이 모델을 쓴다
         lang = d.get("lang") or "python"
+        if not all(isinstance(v, str) for v in (pid, code, method, lang)) or not isinstance(model, (str, type(None))):
+            return jsonify({"error": "요청 형식이 올바르지 않습니다 (값은 문자열이어야 합니다)."}), 400
         try:
             p = load_problem(pid)
         except KeyError:
@@ -198,7 +227,7 @@ def create_app(db_url: str | None = None) -> Flask:
         err = ("코드가 비어 있습니다." if not code.strip()
                else f"코드가 너무 깁니다 ({len(code):,}자, 최대 {MAX_CODE:,}자)." if len(code) > MAX_CODE
                else f"지원하지 않는 방법: {method}" if method not in METHODS
-               else f"지원하지 않는 모델: {model}" if model and model not in MODELS
+               else f"이 PC에 없는 모델: {model}" if model and model not in model_choices()
                else f"이 PC에서 쓸 수 없는 언어: {lang}" if lang not in langs else "")
         if err:
             if request.is_json:
@@ -230,8 +259,20 @@ def create_app(db_url: str | None = None) -> Flask:
         return jsonify({"status": job.status, "done": job.done, "total": job.total,
                         "stage": jobs.stage.get(job_id, "search")})
 
+    def _json_body() -> dict:
+        """사용자 실험 API의 요청 본문. JSON 객체가 아니면 400 (500으로 터지지 않게)."""
+        d = request.get_json(force=True, silent=True)
+        if not isinstance(d, dict):
+            abort(400, "요청 형식이 올바르지 않습니다.")
+        return d
+
     def _session(d) -> StudySession:
-        subject, order = d.get("subject"), int(d.get("order", 0))
+        try:
+            subject, order = d.get("subject"), int(d.get("order", 0))
+        except (TypeError, ValueError):
+            abort(400, "과제 번호가 올바르지 않습니다.")
+        if not isinstance(subject, str):
+            abort(400, "참가자 ID가 올바르지 않습니다.")
         tasks = _assignment(subject)
         if not (1 <= order <= len(tasks)):
             abort(400, "배정표에 없는 과제")
@@ -245,7 +286,7 @@ def create_app(db_url: str | None = None) -> Flask:
 
     @app.post("/api/study/start")
     def api_study_start():
-        s = _session(request.get_json(force=True))
+        s = _session(_json_body())
         if s.opened_at is None:             # 새로고침해도 처음 연 시각을 유지
             s.opened_at = now()
         db.session.commit()
@@ -253,18 +294,18 @@ def create_app(db_url: str | None = None) -> Flask:
 
     @app.post("/api/study/tool")
     def api_study_tool():
-        s = _session(request.get_json(force=True))
+        s = _session(_json_body())
         s.used_tool_count = (s.used_tool_count or 0) + 1
         db.session.commit()
         return jsonify({"ok": True, "used_tool_count": s.used_tool_count})
 
     @app.post("/api/study/answer")
     def api_study_answer():
-        d = request.get_json(force=True)
+        d = _json_body()
         s = _session(d)
         if s.answered_at is None:
             s.answered_at = now()
-            s.answer_text = d.get("answer", "")
+            s.answer_text = str(d.get("answer") or "")
             s.gave_up = bool(d.get("gave_up", False))
         db.session.commit()
         return jsonify({"ok": True, "seconds": s.seconds})

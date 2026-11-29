@@ -49,3 +49,29 @@ def test_generate_json_connection_error_raises(monkeypatch, tmp_path):
     monkeypatch.setattr(llm.requests, "post", boom)
     with pytest.raises(llm.LLMUnavailable):
         llm.generate_json("prompt", model="fake")
+
+
+def test_generate_json_missing_model_raises(monkeypatch, tmp_path):
+    # Ollama에 없는 모델(404)은 파싱 실패로 넘기지 않고 멈춘다 (실험 결과가 조용히 오염되지 않게)
+    import pytest
+    monkeypatch.setattr(llm, "LOG_PATH", str(tmp_path / "calls.jsonl"))
+
+    class _NotFound(_FakeResp):
+        status_code = 404
+    monkeypatch.setattr(llm.requests, "post", lambda *a, **k: _NotFound({"error": "model 'x' not found"}))
+    with pytest.raises(llm.LLMUnavailable, match="ollama pull nope:1b"):
+        llm.generate_json("prompt", model="nope:1b")
+
+
+def test_installed_models_skips_embedding_models(monkeypatch):
+    # 임베딩 전용 모델은 글을 쓰지 못하므로 선택지에서 뺀다 (이름에 embed가 없어도 BERT 계열이면)
+    tags = {"models": [
+        {"name": "qwen2.5-coder:3b", "details": {"family": "qwen2", "families": ["qwen2"]}},
+        {"name": "nomic-embed-text:latest", "details": {"family": "nomic-bert", "families": ["nomic-bert"]}},
+        {"name": "all-minilm:latest", "details": {"family": "bert", "families": ["bert"]}},
+        {"name": "llama3.2:1b", "details": {"family": "llama", "families": None}},
+        {"name": "codellama:13b", "details": {"family": "llama"}},
+        {"name": "codellama:7b", "details": {"family": "llama"}},
+    ]}
+    monkeypatch.setattr(llm.requests, "get", lambda *a, **k: _FakeResp(tags))
+    assert llm.installed_models() == ["codellama:7b", "codellama:13b", "llama3.2:1b", "qwen2.5-coder:3b"]   # 숫자는 값으로 정렬

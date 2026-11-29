@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import os
+import re
 import time
 from dataclasses import dataclass
 
@@ -43,6 +44,26 @@ def is_available(timeout: float = 0.5) -> bool:
         return False
 
 
+def _natural(name: str) -> list:
+    """이름 속 숫자를 값으로 비교하는 정렬 키: codellama:7b < codellama:13b < codellama:34b."""
+    return [(0, float(t), "") if t[:1].isdigit() else (1, 0.0, t) for t in re.split(r"(\d+(?:\.\d+)?)", name) if t]
+
+
+def _is_embedding(m: dict) -> bool:
+    """임베딩 전용 모델(글을 쓰지 못함): 이름에 embed가 있거나 BERT 계열 (all-minilm, bge 등)."""
+    fams = (m.get("details") or {}).get("families") or [(m.get("details") or {}).get("family", "")]
+    return "embed" in m.get("name", "") or any("bert" in (f or "") for f in fams)
+
+
+def installed_models(timeout: float = 0.5) -> list[str]:
+    """Ollama에 설치된 글쓰기 모델 이름 (웹의 모델 선택지용). Ollama가 꺼져 있으면 빈 목록."""
+    try:
+        tags = requests.get(f"{OLLAMA_URL}/api/tags", timeout=timeout).json()["models"]
+        return sorted((m["name"] for m in tags if not _is_embedding(m)), key=_natural)
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        return []
+
+
 def render_prompt(name: str, **values) -> str:
     """prompts/<name>.txt 를 읽어 {{키}}를 값으로 바꾼다."""
     with open(os.path.join(PROMPTS_DIR, name + ".txt"), encoding="utf-8") as f:
@@ -74,6 +95,11 @@ def generate_json(prompt: str, model: str = DEFAULT_MODEL, prompt_version: str =
     raw, err, data, eval_count = "", "", None, 0
     try:
         r = requests.post(f"{OLLAMA_URL}/api/generate", json=body, timeout=timeout)
+        if getattr(r, "status_code", 200) == 404:
+            # 설치되지 않은 모델: 답이 비었다고(파싱 실패) 넘기면 실험 결과가 조용히 오염되므로 연결 실패처럼 멈춘다
+            _log({"time": _dt.datetime.now().isoformat(timespec="seconds"), "model": model,
+                  "prompt_version": prompt_version, "error": "model not found (404)"})
+            raise LLMUnavailable(f"AI 모델 {model}이(가) 이 PC의 Ollama에 없습니다. `ollama pull {model}`로 설치하거나 다른 모델을 고르세요.")
         r.raise_for_status()
         j = r.json()
         raw = j.get("response", "")

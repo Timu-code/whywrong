@@ -44,6 +44,10 @@ body {
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 24px 24px;
 }
+/* 마지막 줄에 낱말 하나만 남지 않게 문단을 고르게 끊고, 제목은 줄 길이를 맞춘다 (지원하지 않는 브라우저는 무시) */
+p, li, td, .hint, .lead, .summary, .diag, .cex-summary { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+
 
 a { color: var(--blue); }
 a:hover { text-decoration-thickness: 2px; }
@@ -89,7 +93,7 @@ pre {
   overflow-wrap: anywhere;       /* 코드는 긴 줄도 칸 안에서 끊는다 */
 }
 .summary { font-size: 15px; line-height: 1.7; }
-.summary p { margin: 0 0 10px; max-width: 70ch; }
+.summary p { margin: 0 0 10px; }   /* 줄 길이는 상자 폭이 정한다 (사용자 실험 화면은 상자가 넓음) */
 .summary h4 { font-size: 15px; margin: 18px 0 6px; }
 .summary ul { margin: 0 0 10px; padding-left: 20px; }
 .summary pre { margin: 6px 0 12px; padding: 10px 14px; background: #f4f7fb; border-radius: 4px; }
@@ -126,17 +130,19 @@ textarea.code { font-family: var(--mono); font-size: 14px; line-height: 1.55; ta
 textarea::placeholder { font-family: var(--font); color: #8a94a6; }   /* 안내 문구는 코드 글꼴이 아니라 본문 글꼴로 */
 select { padding: 8px 10px; }
 
-.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin-top: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 14px; }
 .controls label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+/* 선택 상자는 내용 폭 그대로 둔다 (펼친 목록과 닫힌 상자의 폭이 같도록). 버튼은 줄지 않게. */
+.controls button { flex: none; }
 .hint { color: var(--ink-soft); font-size: 14px; margin: 8px 0 0; }
 .hints { margin-top: 12px; }
 .hints .hint { margin: 2px 0 0; }
 .error-sub { font-weight: 400; }
 
 button {
-  font: inherit; font-weight: 700; cursor: pointer;
-  padding: 10px 22px; border-radius: 4px;
-  color: #fff; background: var(--ink); border: 2px solid var(--ink);
+  font: inherit; font-weight: 700; line-height: 1.25; cursor: pointer;   /* 선택 상자와 같은 높이 */
+  padding: 8px 20px; border-radius: 4px;
+  color: #fff; background: var(--ink); border: 1px solid var(--ink);
 }
 button:hover { background: #2b3d60; }
 button:disabled { opacity: 0.5; cursor: wait; }
@@ -222,3 +228,7 @@ pre.numbered .ln.ai-hit::before { color: var(--blue); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   #bar { transition: none; }
 }
+
+/* 기록 표: 모델 이름은 작게, 진단 못 함은 흐리게 */
+td.model { font-size: 13px; color: var(--ink-soft); }
+.muted { color: var(--ink-soft); }

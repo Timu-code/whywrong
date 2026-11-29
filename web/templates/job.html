@@ -2,7 +2,7 @@
 {% block title %}{{ sub.problem_id }} 결과{% endblock %}
 {% block content %}
 <h1>{{ sub.problem_id }}. {{ title }}</h1>
-<p class="lead">{{ METHOD_KO.get(sub.method, sub.method)|replace(' (추천)', '') }} · {{ LANGS.get(sub.lang or 'python', LANGS['python']).name }}{% if sub.model %} · AI 모델 {{ sub.model.split(':')[-1]|upper }}{% endif %}</p>
+<p class="lead">{{ METHOD_KO.get(sub.method, sub.method)|replace(' (추천)', '') }} · {{ LANGS.get(sub.lang or 'python', LANGS['python']).name }}{% if sub.model %} · AI 모델 {{ sub.model }}{% endif %}</p>
 {% include "_result.html" %}
 <details id="code-box"><summary>제출한 코드 보기</summary><pre class="numbered" id="sub-code">{% for line in sub.code.splitlines() %}<span class="ln">{{ line }}</span>
 {% endfor %}</pre></details>
