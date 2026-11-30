@@ -101,6 +101,7 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 | 시스템 정확성 검증 | `tools/self_check.py` | `self_check.csv` |
 | 예산을 줄였을 때 (천장 효과 확인) | `eval/run_eval.py`, 예산 5·10·20 | `budget_check.md`, `raw/budget_check.jsonl.gz` |
 | AI 생성 오류 분석 | `eval/ai_errors.py` (본 실험 AI 호출 기록) | `ai_errors.txt` |
+| 입력 생성 프롬프트 개선 재측정 | `prompt_v3` | `prompt_v3.md`, `raw/prompt_v3.jsonl.gz` |
 | 예비 사용 평가 | 웹 `/study/<참가자>/1` | `user_study.csv`, `user_study.md` |
 
 예비 실험 설정도 `configs/`에 남겨 두었다: `smoke`(동작 확인), `timing`(실행 시간 측정), `prompt_v1`·`prompt_v2`(입력 생성 프롬프트 비교), `pilot_hard`(어려운 버그 예비 실험). 구조 그림은 `docs/figures/`(`docs/make_figures.py`로 생성), 화면 캡처는 `docs/screenshots/`에 있다.

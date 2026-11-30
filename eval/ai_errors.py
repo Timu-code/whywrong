@@ -48,6 +48,8 @@ def main(argv=None) -> int:
     with open(a.log, encoding="utf-8") as f:
         for line in f:
             r = json.loads(line)
+            if "prompt" not in r or "response" not in r:
+                continue                      # 연결 실패·없는 모델 기록(답이 없는 줄)
             m = re.search(r"^# (P\d\d)\.", r["prompt"], re.M)
             if (r["model"] != a.model or not m or seen[m.group(1)] >= a.per_problem
                     or (a.prompt and r.get("prompt_version") != a.prompt)):
