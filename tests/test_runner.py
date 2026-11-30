@@ -68,3 +68,13 @@ def test_time_limit_with_large_slowly_read_input(tmp_path):
     r = run(f, big, time_limit=1.0)
     assert r.status == TLE
     assert time.perf_counter() - t0 < 1.0 + 4.0
+
+
+def test_python_hangul_output_and_error_are_not_garbled(tmp_path):
+    # 제출 코드는 -I로 돌아 PYTHONIOENCODING이 무시된다. UTF-8 모드(-X utf8)가 없으면 Windows에서 한글 출력이 cp949로 깨졌다.
+    from src.runner import run
+    p = tmp_path / "k.py"
+    p.write_text("s = input()\nprint('한글 ' + s)\n", encoding="utf-8")
+    assert run(str(p), "입력\n", 2.0).stdout == "한글 입력\n"
+    p.write_text("ㅇㄴㅇ\n", encoding="utf-8")
+    assert "ᄋᄂᄋ" in run(str(p), "", 2.0).stderr

@@ -31,7 +31,7 @@ def run_traced(code_path: str, input_str: str, time_limit: float) -> tuple[Resul
     try:
         start = time.perf_counter()
         try:
-            proc = subprocess.run([sys.executable, "-I", "-S", TRACER, os.path.abspath(code_path), lines_path],
+            proc = subprocess.run([sys.executable, "-I", "-S", "-X", "utf8", TRACER, os.path.abspath(code_path), lines_path],
                                   input=input_str.encode("utf-8"), capture_output=True, timeout=time_limit * 5,
                                   env=dict(os.environ, PYTHONIOENCODING="utf-8"))
         except subprocess.TimeoutExpired as e:

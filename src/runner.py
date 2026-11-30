@@ -22,7 +22,7 @@ _WORKDIR = tempfile.mkdtemp(prefix="whywrong_run_")
 # Windows 가상환경의 python.exe는 기본 인터프리터를 한 번 더 띄우는 런처라 느리다.
 # 제출 코드는 표준 라이브러리만 쓰므로 기본 인터프리터를 -I(격리) -S(site 생략)로 직접 실행한다.
 PYTHON = getattr(sys, "_base_executable", None) or sys.executable
-PYTHON_FLAGS = ["-I", "-S"]
+PYTHON_FLAGS = ["-I", "-S", "-X", "utf8"]   # -I는 PYTHONIOENCODING을 무시하므로 UTF-8 모드를 직접 켠다 (한글 출력이 cp949로 깨지지 않게)
 
 # 제출 코드 언어 (웹 확장 기능. 실험은 Python만 쓴다). 확장자로 언어를 정한다.
 # slack: 시간 제한에 더해 주는 시작 시간(초). JVM·Node는 프로그램 시작만 수백 ms가 걸린다.
