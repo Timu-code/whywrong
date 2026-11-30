@@ -136,6 +136,10 @@ def explain(problem_id: str, code_text: str, method: str = "hybrid", model: str 
         rec = find_counterexample(problem, path, method=method, budget=budget, model=model,
                                   on_progress=on_progress, do_minimize=True, do_diagnose=True,
                                   diag_model=model, diag_soft=True)
+        if rec["found"] and lang == "python":
+            # 반례로 실행 따라가기: 줄마다 바뀐 변수 (사용자가 반례를 직접 해석하도록, 실패해도 결과는 그대로)
+            from .stepper import trace_values
+            rec["trace"] = trace_values(path, rec["cex_input"], problem.time_limit)
     finally:
         try:
             os.remove(path)
