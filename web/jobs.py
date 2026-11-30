@@ -12,7 +12,7 @@ import time
 
 from .models import Job, db, now
 
-_queue: "queue.Queue[int]" = queue.Queue()
+_queue: "queue.Queue[tuple]" = queue.Queue()   # (앱, 작업 번호): 작업마다 자기 앱의 DB로 처리
 _worker: threading.Thread | None = None
 _lock = threading.Lock()
 # 진행 단계(search / minimize / diagnose). 화면 문구용이라 DB에 두지 않는다.
@@ -24,18 +24,18 @@ def enqueue(app, job_id: int) -> None:
     global _worker
     with _lock:
         if _worker is None or not _worker.is_alive():
-            _worker = threading.Thread(target=_loop, args=(app,), daemon=True, name="whywrong-worker")
+            _worker = threading.Thread(target=_loop, daemon=True, name="whywrong-worker")
             _worker.start()
-    _queue.put(job_id)
+    _queue.put((app, job_id))
 
 
-def _loop(app) -> None:
+def _loop() -> None:
     from src.llm import LLMUnavailable
     from src.runner import CompileError
     from src.pipeline import explain   # 늦게 불러와 서버 시작을 빠르게
 
     while True:
-        job_id = _queue.get()
+        app, job_id = _queue.get()
         with app.app_context():
             job = db.session.get(Job, job_id)
             if job is None:
