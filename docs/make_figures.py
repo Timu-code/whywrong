@@ -120,7 +120,7 @@ def pipeline():
     box(ax, col[3], yr, w, h, "④ 반례 줄이기\n더 작은 입력으로\n줄여 보기 쉽게", RULE, size=s)
     box(ax, col[4], yr, w, h, "⑤ 원인 확정\n시간 초과·실행\n오류·출력 형식", RULE, size=s)
     box(ax, col[4], ya, w, h, "⑤ 원인 설명\nAI가 원인과\n의심 줄을 추정", AI, size=s)
-    box(ax, col[5], yr, 20, ya + h - yr, "결과 화면\n반례 입력\n정답 · 실제 출력\n확정된 원인\nAI 설명", EXT, size=s)
+    box(ax, col[5], yr, 20, ya + h - yr, "결과 화면\n반례 입력\n정답 · 실제 출력\n실행 따라가기\n확정된 원인\nAI 설명", EXT, size=s)
     poly(ax, [(col[0] + w / 2, ya), (col[0] + w / 2, mr), (col[1], mr)])
     poly(ax, [(col[1] + w, mr), (col[2], mr)])
     label(ax, col[1] + w + 2, mr + 2.6, "통과", size=10.5)
@@ -167,20 +167,20 @@ def modules():
         poly(ax, [(x + w4 / 2, 56), (x + w4 / 2, bus)], head=False)
     poly(ax, [(xs4[0] + w4 / 2, bus), (xs4[-1] + w4 / 2, bus)], head=False)
     poly(ax, [(cx, bus), (cx, 49)])
-    w5 = 20.5
-    xs5 = [g + i * (w5 + 2.4) for i in range(5)]
-    names = ["gen_basic.py\n무작위·경계값 입력", "judge.py\n정답과 출력 비교", "minimize.py\n반례 줄이기",
-             "gen_llm.py\nAI에게 입력 요청", "diagnose.py\n원인 판단·설명"]
+    w5 = 17
+    xs5 = [g + i * (w5 + 2.4) for i in range(6)]
+    names = ["gen_basic.py\n무작위·경계값", "judge.py\n정답과 비교", "minimize.py\n반례 줄이기",
+             "stepper.py\n실행 따라가기", "gen_llm.py\nAI 입력 요청", "diagnose.py\n원인 판단·설명"]
     bus2 = 35.5
     poly(ax, [(cx, 40), (cx, bus2)], head=False)
     poly(ax, [(xs5[0] + w5 / 2, bus2), (xs5[-1] + w5 / 2, bus2)], head=False)
-    for x, t, s in zip(xs5, names, [RULE, RULE, RULE, AI, AI]):
-        box(ax, x, 22, w5, 9, t, s, size=11.5)
+    for x, t, s in zip(xs5, names, [RULE, RULE, RULE, RULE, AI, AI]):
+        box(ax, x, 22, w5, 9, t, s, size=11)
         poly(ax, [(x + w5 / 2, bus2), (x + w5 / 2, 31)])
-    c = {k: xs5[i] + w5 / 2 for i, k in enumerate(["basic", "judge", "min", "gen", "diag"])}
+    c = {k: xs5[i] + w5 / 2 for i, k in enumerate(["basic", "judge", "min", "step", "gen", "diag"])}
     for t, x, s in [("runner.py\n코드 실행 (6개 언어)", c["judge"], RULE), ("problem.py\n문제·입력 규칙", c["min"], RULE),
                     ("llm.py\nAI 모델 호출", (c["gen"] + c["diag"]) / 2, AI)]:
-        box(ax, x - w5 / 2, 4, w5, 9, t, s, size=11.5)
+        box(ax, x - w5 / 2, 4, w5 + 2, 9, t, s, size=11)
     gray = "#8f8e89"
     poly(ax, [(c["judge"], 22), (c["judge"], 13)], color=gray)
     poly(ax, [(c["min"], 22), (c["min"], 13)], color=gray)
