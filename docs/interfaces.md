@@ -94,6 +94,9 @@ generate(problem, budget, seed) -> Iterator[str]   # 입력 후보를 하나씩.
 # src/llm.py
 installed_models() -> [이름, ...]   # Ollama에 설치된 글쓰기 모델 (임베딩 모델 제외, 크기순). 웹의 모델 선택지
 
+# src/stepper.py (웹 결과 화면: 반례로 실행 따라가기, Python만)
+trace_values(code_path, input_str, time_limit=2.0, max_steps=80) -> {"steps": [{"line", "code", "changes"}], "total", "cut", "error"} | None
+
 # src/localize.py (추가 실험: AI 없이 의심 줄 찾기)
 localize(problem, bug_path, extra_inputs=()) -> {"ranking": [(줄, 점수), ...], "runs", "fails", "skipped"}
 

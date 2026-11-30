@@ -1,5 +1,7 @@
 # WhyWrong
 
+[![tests](https://github.com/Timu-code/whywrong/actions/workflows/tests.yml/badge.svg)](https://github.com/Timu-code/whywrong/actions/workflows/tests.yml)
+
 알고리즘 문제의 오답 코드에서 **실행으로 검증된 최소 반례**와 **틀린 이유**를 찾아 주는 도구다. 입력 후보는 무작위·경계값 생성과 로컬 LLM(Ollama)으로 만든다.
 
 ![결과 화면: 반례 입력, 기대 출력과 실제 출력, AI 추정 원인](docs/screenshots/4_result_ai.png)
@@ -65,7 +67,10 @@ python eval/run_eval.py --config configs/exp_main.yaml
 powershell -ExecutionPolicy Bypass -File tools\run_configs.ps1 prompt_v3   # 여러 설정을 차례로 (밤새 실행용)
 python eval/diag_eval.py --model qwen2.5-coder:3b
 
-# 결과 표·그래프
+# 결과 재현 (한 줄): 원자료 → 표·그래프·검산·그림을 다시 만들고 저장소와 같은지 확인, AI 필요 없음
+python tools/reproduce.py               # --full 이면 전체 테스트와 문제 점검까지
+
+# 결과 표·그래프 (위 재현 스크립트가 아래를 차례로 부른다)
 python eval/summarize.py results/raw/exp_main.jsonl.gz results/raw/exp_model_1_5b.jsonl.gz results/raw/exp_model_7b.jsonl.gz --out results/main
 python eval/crosscheck.py                # 표의 숫자를 따로 다시 계산해 검산
 
@@ -87,7 +92,7 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 0
 ```
 
-**웹:** Python, C, C++, Java(클래스 이름 `Main`), JavaScript, TypeScript 코드를 낼 수 있고(기본 Python), 그 PC에 설치된 언어만 선택지에 나온다. 예비 사용 평가는 `/study/<참가자>/1`에서 하고, 결과는 `/study/export`에서 내려받는다.
+**웹:** Python, C, C++, Java(클래스 이름 `Main`), JavaScript, TypeScript 코드를 낼 수 있고(기본 Python), 그 PC에 설치된 언어만 선택지에 나온다. Python 코드는 결과 화면에서 "반례로 실행 따라가기"로 반례 입력에서 줄마다 바뀐 변수를 볼 수 있다. 예비 사용 평가는 `/study/<참가자>/1`에서 하고, 결과는 `/study/export`에서 내려받는다.
 
 ## 실험과 결과 파일
 
@@ -107,6 +112,8 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 | 예비 사용 평가 | 웹 `/study/<참가자>/1` | `user_study.csv`, `user_study.md` |
 
 예비 실험 설정도 `configs/`에 남겨 두었다: `smoke`(동작 확인), `timing`(실행 시간 측정), `prompt_v1`·`prompt_v2`(입력 생성 프롬프트 비교), `pilot_hard`(어려운 버그 예비 실험). 구조 그림은 `docs/figures/`(`docs/make_figures.py`로 생성), 화면 캡처는 `docs/screenshots/`에 있다.
+
+커밋을 올릴 때마다 GitHub Actions가 테스트와 재현 스크립트를 자동으로 돌린다(`.github/workflows/tests.yml`, AI 없이).
 
 결과 한 줄의 형식은 [docs/interfaces.md](docs/interfaces.md)에 있다. 본 실험 결과는 gzip으로 압축해 두었고 `summarize.py`가 그대로 읽는다.
 
@@ -148,9 +155,10 @@ src/
   gen_basic.py  gen_llm.py  llm.py       방법 5종, LLM 호출
   minimize.py  diagnose.py               반례 최소화, 원인 진단
   pipeline.py                            반례 찾기 전체 흐름, CLI
+  stepper.py  _trace_values.py          반례로 실행 따라가기 (줄마다 바뀐 변수, 웹 결과 화면)
   localize.py  _trace.py                 AI 없이 의심 줄 찾기 (원인 진단과 비교하는 추가 실험)
 eval/         실험 실행, 원인 진단 평가, 결과 표·그래프, 추가 분석(AI 오류, 의심 줄 찾기, 추가 그래프)
-tools/        문제 점검, 변이 버그 생성, 정확성 검증, LLM 속도 측정, 여러 실험 차례로 실행
+tools/        문제 점검, 변이 버그 생성, 정확성 검증, 한 줄 재현, LLM 속도 측정, 여러 실험 차례로 실행
 web/          웹 화면·API·DB, 글꼴(Pretendard, SIL OFL 1.1)
 problems/     문제 패키지
 prompts/      LLM 프롬프트
