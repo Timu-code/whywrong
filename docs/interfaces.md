@@ -91,6 +91,12 @@ validate_input(problem, input_str) -> (bool, reason)
 # 방법 (src/gen_basic.py, src/gen_llm.py)
 generate(problem, budget, seed) -> Iterator[str]   # 입력 후보를 하나씩. budget개를 넘지 않음
 
+# src/llm.py
+installed_models() -> [이름, ...]   # Ollama에 설치된 글쓰기 모델 (임베딩 모델 제외, 크기순). 웹의 모델 선택지
+
+# src/localize.py (추가 실험: AI 없이 의심 줄 찾기)
+localize(problem, bug_path, extra_inputs=()) -> {"ranking": [(줄, 점수), ...], "runs", "fails", "skipped"}
+
 # src/pipeline.py
 find_counterexample(problem, bug_path, method, budget=200, seed=0, model=None,
                     time_budget=60.0, on_progress=None) -> dict   # 아래 결과 한 줄과 같은 키

@@ -148,13 +148,14 @@ src/
   gen_basic.py  gen_llm.py  llm.py       방법 5종, LLM 호출
   minimize.py  diagnose.py               반례 최소화, 원인 진단
   pipeline.py                            반례 찾기 전체 흐름, CLI
-eval/         실험 실행, 원인 진단 평가, 결과 표·그래프
-tools/        문제 점검, 변이 버그 생성, 정확성 검증, LLM 속도 측정
+  localize.py  _trace.py                 AI 없이 의심 줄 찾기 (원인 진단과 비교하는 추가 실험)
+eval/         실험 실행, 원인 진단 평가, 결과 표·그래프, 추가 분석(AI 오류, 의심 줄 찾기, 추가 그래프)
+tools/        문제 점검, 변이 버그 생성, 정확성 검증, LLM 속도 측정, 여러 실험 차례로 실행
 web/          웹 화면·API·DB, 글꼴(Pretendard, SIL OFL 1.1)
 problems/     문제 패키지
 prompts/      LLM 프롬프트
 configs/      실험 설정
-results/      결과 표, 본 실험 결과
+results/      본 실험 결과 표·그래프(main/), 추가 실험 결과(extra/ 등), 원자료(raw/)
 docs/         형식 문서, 문제 추가 가이드, 구조 그림, 화면 캡처, 예비 사용 평가 배정표
 tests/        테스트
 ```
