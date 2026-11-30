@@ -72,7 +72,7 @@ def test_md_lite_renders_problem_format_and_escapes_html():
     html = str(md_lite("# 제목\n설명 **굵게** <b>x</b>\n\n## 입력\n- 첫째 줄: N\n## 예제\n```\n1 2\n```"))
     assert "제목" not in html                      # 첫 줄 제목은 화면 제목과 겹쳐 뺌
     assert "<strong>굵게</strong>" in html and "&lt;b&gt;x&lt;/b&gt;" in html
-    assert "<h4>입력</h4>" in html and "<ul><li>첫째 줄: N</li></ul>" in html
+    assert "<h4>입력</h4>" in html and "<ul><li>첫째&nbsp;줄:&nbsp;N</li></ul>" in html   # 끝 세 낱말은 붙임
     assert "<pre>1 2\n</pre>" in html
 
 
@@ -167,3 +167,42 @@ def test_malformed_requests_get_400_not_500(client):
     for url, body in bad:
         r = client.post(url, json=body)
         assert r.status_code == 400, (url, body, r.status_code)
+
+
+def test_result_includes_trace_for_python(client, monkeypatch):
+    # 반례를 찾으면 그 입력으로 실행을 따라간 기록(줄마다 바뀐 변수)이 결과에 들어간다
+    import src.pipeline as pl
+    monkeypatch.setattr(pl, "find_counterexample", _no_diag(pl.find_counterexample))
+    code = open("problems/P01_boj2559_window/bugs/repro_01.py", encoding="utf-8").read()
+    job_id = client.post("/api/submit", json={"problem_id": "P01", "code": code, "method": "random"}).get_json()["job_id"]
+    t = _wait_job(client, job_id)["result"]["trace"]
+    assert t and t["steps"], t
+    assert any("result" in s["changes"] for s in t["steps"]), t["steps"]
+    assert 'id="r-trace"' in client.get(f"/jobs/{job_id}").get_data(as_text=True)
+
+
+def test_endpoint_edge_cases(client):
+    # 과제 번호 0은 마지막 과제가 아니라 404 (tasks[-1]로 새던 것)
+    assert client.get("/study/TEST/0").status_code == 404
+    # 도구 없는 과제(TEST 2번)에서 도구 사용은 기록하지 않는다
+    assert client.post("/api/study/tool", json={"subject": "TEST", "order": 2}).status_code == 400
+    # 시작 기록 없이 낸 답은 받지 않는다 (걸린 시간을 잴 수 없음)
+    r = client.post("/api/study/answer", json={"subject": "TEST", "order": 1, "answer": "x"})
+    assert r.status_code == 400 and "시작 기록" in r.get_json()["error"]
+    # 깨진 JSON, 없는 작업, 잘못된 방식(GET)은 한국어 안내 (API는 JSON)
+    r = client.post("/api/submit", data="not json", content_type="application/json")
+    assert r.status_code == 400 and "JSON" in r.get_json()["error"]
+    r = client.get("/api/jobs/999")
+    assert r.status_code == 404 and "작업을 찾을 수 없습니다" in r.get_json()["error"]
+    r = client.get("/api/submit")
+    assert r.status_code == 405 and "방식" in r.get_json()["error"]
+    r = client.post("/jobs/1")
+    assert r.status_code == 405 and "방식" in r.get_data(as_text=True)
+
+
+def test_glue_keeps_last_three_words_together_outside_tags():
+    # 문단 끝 줄에 낱말 한두 개만 남지 않게 마지막 공백 두 개만 &nbsp;로, 태그 안 공백(속성)은 그대로
+    from web.app import glue
+    assert str(glue("합 중 최댓값을 구한다.")) == "합 중&nbsp;최댓값을&nbsp;구한다."
+    assert str(glue('<a href="x y">링크</a> 짧은 문장')) == '<a href="x y">링크</a>&nbsp;짧은&nbsp;문장'
+    assert str(glue("한낱말")) == "한낱말"

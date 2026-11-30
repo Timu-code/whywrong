@@ -1,5 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>모든 과제를 마쳤습니다</h1>
-<p class="lead">기록이 저장되었습니다. 이 창을 닫아도 됩니다.</p>
+<p class="lead">{% filter glue %}기록이 저장되었습니다. 이 창을 닫아도 됩니다.{% endfilter %}</p>
 {% endblock %}

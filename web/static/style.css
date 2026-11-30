@@ -46,6 +46,8 @@ body {
 }
 /* 마지막 줄에 낱말 하나만 남지 않게 문단을 고르게 끊고, 제목은 줄 길이를 맞춘다 (지원하지 않는 브라우저는 무시) */
 p, li, td, .hint, .lead, .summary, .diag, .cex-summary { text-wrap: pretty; }
+/* 두세 줄짜리 짧은 문장(반례 요약, 안내)은 줄 길이를 고르게 맞춘다 ("…로 / 멈춥니다."처럼 끝만 남지 않게) */
+.cex-summary, .hint, .error { text-wrap: balance; }
 h1, h2, h3 { text-wrap: balance; }
 
 
@@ -174,7 +176,7 @@ button.copy { padding: 2px 10px; font-size: 13px; font-weight: 600; color: var(-
 .diag code, .cex-summary code { overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.92em; padding: 1px 5px; background: #f2f5fa; border-radius: 3px; }
 
 /* 반례 한 문장 요약: 결과 표 바로 위 */
-.cex-summary { margin: -6px 0 16px; font-size: 16.5px; max-width: 80ch; }
+.cex-summary { margin: -6px 0 16px; font-size: 16.5px; }
 .cex-summary .tip { color: var(--ink-soft); font-size: 14px; }
 
 /* 원인 진단: 확정(실행으로 확인)과 AI 추정을 나눠 보여 준다 */
@@ -187,7 +189,7 @@ button.copy { padding: 2px 10px; font-size: 13px; font-weight: 600; color: var(-
 .ai-guess summary { cursor: pointer; color: var(--ink-soft); font-weight: 600; }
 .ai-guess[open] { padding: 10px 14px; border: 1px dashed #9db4e6; border-radius: 4px; background: #f7f9fe; }
 .diag h3 { font-size: 17px; margin-bottom: 6px; }
-.diag p { margin: 4px 0; max-width: 72ch; }
+.diag p { margin: 4px 0; }
 .diag .hint { color: var(--ink-soft); }
 .meta { color: var(--ink-soft); font-size: 13px; margin-top: 14px; }
 .error { color: var(--pen); font-weight: 600; margin: 16px 0; white-space: pre-wrap; }
@@ -232,3 +234,18 @@ pre.numbered .ln.ai-hit::before { color: var(--blue); font-weight: 700; }
 /* 기록 표: 모델 이름은 작게, 진단 못 함은 흐리게 */
 td.model { font-size: 13px; color: var(--ink-soft); }
 .muted { color: var(--ink-soft); }
+
+/* 반례로 실행 따라가기: 줄마다 바뀐 변수 표 (긴 실행은 상자 안에서 스크롤) */
+.trace { margin-top: 18px; }
+.trace summary { cursor: pointer; font-weight: 600; }
+.trace .trace-sub { font-weight: 400; font-size: 14px; color: var(--ink-soft); margin-left: 6px; }
+#r-trace-body { margin-top: 10px; max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
+#r-trace-body table { border: 0; font-size: 14px; }
+#r-trace-body th, #r-trace-body td { padding: 4px 10px; text-align: left; vertical-align: top; }
+#r-trace-body th { position: sticky; top: 0; background: #f4f7fb; }
+#r-trace-body td:nth-child(1), #r-trace-body td:nth-child(2) { color: var(--ink-soft); white-space: nowrap; }
+#r-trace-body .code-cell, #r-trace-body .vars { font-family: var(--mono); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+#r-trace-body .code-cell { white-space: pre; }   /* 코드 한 줄은 끊지 않는다 (좁은 화면에서는 표가 가로로 스크롤) */
+#r-trace-body .vars { color: var(--blue); }
+#r-trace-body .vars.none { color: var(--ink-soft); }
+#r-trace-body + .hint, #r-trace-body .hint { margin: 6px 10px; }

@@ -1,7 +1,25 @@
 // 작업 진행 상황을 1초마다 조회하고 결과를 표시한다.
 const VERDICT = {WA: "이 입력에서 출력이 다릅니다 (WA)", TLE: "이 입력에서 시간 제한을 넘깁니다 (TLE)", RE: "이 입력에서 실행 중 오류가 납니다 (RE)"};
 
-function setText(id, text) { document.getElementById(id).textContent = text; }
+function setText(id, text) { document.getElementById(id).textContent = glueText(text); }
+
+// 문단 끝 줄에 낱말 한두 개만 남지 않게 마지막 공백 두 개를 줄바꿈 없는 공백으로 (서버의 glue와 같음)
+function glueText(text, n = 2) {
+  const s = String(text ?? "").split("");
+  for (let i = s.length - 1; i >= 0 && n > 0; i--) if (s[i] === " ") { s[i] = "\u00a0"; n--; }
+  return s.join("");
+}
+function glueEl(el, n = 2) {             // 요소 안 글자 마디들을 뒤에서부터 (코드 조각 안의 공백은 건드리지 않음)
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) if (!walker.currentNode.parentElement.closest("code")) nodes.push(walker.currentNode);
+  for (let i = nodes.length - 1; i >= 0 && n > 0; i--) {
+    const t = nodes[i].data.split("");
+    for (let j = t.length - 1; j >= 0 && n > 0; j--) if (t[j] === " ") { t[j] = "\u00a0"; n--; }
+    nodes[i].data = t.join("");
+  }
+  return el;
+}
 
 // AI 설명의 `코드` 표기를 코드 글꼴로 보여 준다 (textContent만 써서 HTML이 끼어들 수 없음).
 function withCode(el, text) {
@@ -57,6 +75,40 @@ function cexSummary(r) {
   tip.className = "tip";
   tip.textContent = " 먼저 이 반례로 코드를 직접 따라가 보세요.";
   el.append(tip);
+  glueEl(el);
+}
+
+// 반례로 실행 따라가기: 줄마다 바뀐 변수를 표로 (값은 서버가 repr로 줄여 보냄, textContent로만 넣음)
+function showTrace(r) {
+  const box = document.getElementById("r-trace");
+  if (!box) return;
+  const t = r.found && r.trace;
+  box.hidden = !(t && t.steps && t.steps.length);
+  if (box.hidden) return;
+  const body = document.getElementById("r-trace-body");
+  body.textContent = "";
+  const table = document.createElement("table");
+  const head = table.insertRow();
+  ["순서", "줄", "코드", "바뀐 변수"].forEach(h => { const th = document.createElement("th"); th.textContent = h; head.append(th); });
+  t.steps.forEach((s, i) => {
+    const tr = table.insertRow();
+    const changes = Object.entries(s.changes || {}).map(([k, v]) => `${k} = ${v}`).join(", ");
+    [String(i + 1), String(s.line), s.code, changes || "—"].forEach((text, j) => {
+      const td = tr.insertCell();
+      td.textContent = text;
+      if (j >= 2) td.className = j === 2 ? "code-cell" : (changes ? "vars" : "vars none");
+    });
+  });
+  body.append(table);
+  const notes = [];
+  if (t.cut) notes.push(`처음 ${t.steps.length}단계만 보여 줍니다 (전체 ${t.total}단계 이상).`);
+  if (t.error) notes.push(`${t.error}행에서 오류로 멈췄습니다.`);
+  if (notes.length) {
+    const p = document.createElement("p");
+    p.className = "hint";
+    p.textContent = notes.join(" ");
+    body.append(p);
+  }
 }
 
 function showResult(r) {
@@ -68,6 +120,7 @@ function showResult(r) {
   if (!r.found) {
     setText("r-title", `입력 ${r.execs}개를 확인했지만 틀리는 입력을 찾지 못했습니다.`);
     setText("r-summary", "");
+    showTrace(r);
     cols.hidden = true;
     diag.hidden = true;
   } else {
@@ -86,6 +139,7 @@ function showResult(r) {
       const msg = (r.actual || "").replace(/File "[^"]*submit_[^"]*\.py"/g, 'File "제출 코드"');
       setText("r-actual", msg || (r.fail_status === "TLE" ? "제한 시간 안에 끝나지 않았습니다." : ""));
     }
+    showTrace(r);
     diag.innerHTML = "";
     diag.hidden = !(r.diag_type || r.explanation || r.diag_error);
     if (r.diag_error) {
@@ -115,8 +169,8 @@ function showResult(r) {
         const guessType = r.diag_rule_ko ? "" : (r.diag_type_ko ? ` · ${r.diag_type_ko}` : "");
         sum.innerHTML = '<span class="tag tag-ai">AI 추정</span> ';
         sum.append(`AI의 원인 설명 보기${guessType}${r.diag_line ? ` · ${r.diag_line}행` : ""} (틀릴 수 있음)`);
-        const p1 = withCode(document.createElement("p"), r.explanation);
-        const p2 = withCode(document.createElement("p"), r.fix_hint ? `고치는 방법: ${r.fix_hint}` : "");
+        const p1 = glueEl(withCode(document.createElement("p"), r.explanation));
+        const p2 = glueEl(withCode(document.createElement("p"), r.fix_hint ? `고치는 방법: ${r.fix_hint}` : ""));
         p2.className = "hint";
         ai.append(sum, p1, p2);
         if (r.diag_line && (document.getElementById("sub-code") || document.getElementById("code"))) {

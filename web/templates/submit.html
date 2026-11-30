@@ -37,9 +37,9 @@
       <p class="hint" id="model-hint"></p>
     </div>
     <div class="hints">
-      <p class="hint">코드는 표준 입력으로 읽고 표준 출력으로 써야 합니다.</p>
-      <p class="hint">AI 모델은 원인 진단에도 쓰이며, AI를 쓰는 방법은 1~2분 걸릴 수 있습니다.</p>
-      <p class="hint">코드 칸에서 Ctrl+Enter로도 시작할 수 있습니다.</p>
+      <p class="hint">{% filter glue %}코드는 표준 입력으로 읽고 표준 출력으로 써야 합니다.{% endfilter %}</p>
+      <p class="hint">{% filter glue %}AI 모델은 원인 진단에도 쓰이며, AI를 쓰는 방법은 1~2분 걸릴 수 있습니다.{% endfilter %}</p>
+      <p class="hint">{% filter glue %}코드 칸에서 Ctrl+Enter로도 시작할 수 있습니다.{% endfilter %}</p>
     </div>
   </form>
 </div>
@@ -63,7 +63,8 @@
     const b = form.querySelector("button[type=submit]");
     b.disabled = false; b.textContent = "반례 찾기";
   });
-  // 고른 언어·방법에 맞는 한 줄 설명
+  // 고른 언어·방법에 맞는 한 줄 설명 (끝 줄에 낱말 한두 개만 남지 않게 마지막 공백 두 개를 붙임)
+  const glueText = (t, n = 2) => { const s = String(t ?? "").split(""); for (let i = s.length - 1; i >= 0 && n > 0; i--) if (s[i] === " ") { s[i] = " "; n--; } return s.join(""); };
   const LANG_NOTE = {{ LANGS|tojson }};
   const METHOD_NOTE = {
     hybrid: "AI가 코드를 보고 틀릴 만한 입력을 만들고, 이어서 문제별 경계값과 무작위 입력으로 찾습니다.",
@@ -74,12 +75,12 @@
   };
   function showNote() {
     const note = LANG_NOTE[form.elements.lang.value].note;
-    document.getElementById("method-hint").textContent = METHOD_NOTE[form.elements.method.value];
+    document.getElementById("method-hint").textContent = glueText(METHOD_NOTE[form.elements.method.value]);
     const langHint = document.getElementById("lang-hint");
-    langHint.textContent = note;
+    langHint.textContent = glueText(note);
     langHint.hidden = !note;
     const opt = form.elements.model.selectedOptions[0];
-    document.getElementById("model-hint").textContent = opt ? opt.dataset.note : "";
+    document.getElementById("model-hint").textContent = opt ? glueText(opt.dataset.note) : "";
   }
   form.elements.lang.addEventListener("change", showNote);
   form.elements.model.addEventListener("change", showNote);

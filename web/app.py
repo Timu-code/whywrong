@@ -78,6 +78,23 @@ def model_note(m: str) -> str:
     return MODEL_INFO[m][1] if m in MODEL_INFO else OTHER_MODEL_NOTE
 
 
+def glue(html, n: int = 2) -> Markup:
+    """마지막 낱말 n+1개를 줄바꿈 없는 공백(&nbsp;)으로 붙인다: 문단 끝 줄에 낱말 한두 개만 남지 않게 ("…최댓값을 / 구한다.").
+    태그 안의 공백은 건드리지 않는다. 첫 줄은 상자 폭을 다 쓰고 끝 줄만 최소 세 낱말이 된다."""
+    s, out, depth = str(html), [], 0
+    for ch in reversed(s):
+        if ch == ">":
+            depth += 1
+        elif ch == "<":
+            depth -= 1
+        if ch == " " and depth == 0 and n > 0:
+            out.append("&nbsp;")
+            n -= 1
+        else:
+            out.append(ch)
+    return Markup("".join(reversed(out)))
+
+
 def md_lite(text: str) -> Markup:
     """problem.md에서 쓰는 형식만 HTML로: ## 소제목, - 목록, **굵게**, ``` 코드 블록. 첫 줄 # 제목은 화면 제목과 겹쳐 뺀다.
     shortcut: 표·링크·중첩 목록은 처리하지 않음, 문제 설명에 그런 형식이 들어오면 markdown 라이브러리로 교체."""
@@ -96,7 +113,7 @@ def md_lite(text: str) -> Markup:
         if line.startswith("- "):
             if not in_list:
                 out.append("<ul>"); in_list = True
-            out.append(f"<li>{body[2:]}</li>")
+            out.append(f"<li>{glue(body[2:])}</li>")
             continue
         if in_list:
             out.append("</ul>"); in_list = False
@@ -105,7 +122,7 @@ def md_lite(text: str) -> Markup:
         if line.startswith("## "):
             out.append(f"<h4>{body[3:]}</h4>")
         elif line.strip():
-            out.append(f"<p>{body}</p>")
+            out.append(f"<p>{glue(body)}</p>")
     if in_list:
         out.append("</ul>")
     if in_code:
@@ -121,6 +138,7 @@ def create_app(db_url: str | None = None) -> Flask:
     app.config["JSON_AS_ASCII"] = False
     db.init_app(app)
     app.add_template_filter(md_lite, "md")
+    app.add_template_filter(glue, "glue")
     with app.app_context():
         db.create_all()
         add_missing_columns()
@@ -176,6 +194,8 @@ def create_app(db_url: str | None = None) -> Flask:
         tasks = _assignment(subject)
         if not tasks:
             abort(404, f"배정표에 피험자 {subject}가 없습니다: {ASSIGNMENT}")
+        if order < 1:
+            abort(404, "과제 번호는 1부터 시작합니다.")
         if order > len(tasks):
             return render_template("study_done.html", subject=subject)
         t = tasks[order - 1]
@@ -197,12 +217,20 @@ def create_app(db_url: str | None = None) -> Flask:
         return Response("﻿" + buf.getvalue(), mimetype="text/csv",
                         headers={"Content-Disposition": "attachment; filename=study_sessions.csv"})
 
-    @app.errorhandler(404)
+    ERROR_KO = {400: "요청 형식이 올바르지 않습니다.", 404: "페이지를 찾을 수 없습니다.",
+                405: "이 주소는 그 방식으로 쓸 수 없습니다 (예: 제출은 POST만).", 500: "서버 안에서 오류가 났습니다. 다시 시도해 주세요."}
+
     @app.errorhandler(400)
+    @app.errorhandler(404)
+    @app.errorhandler(405)
+    @app.errorhandler(500)
     def _error(e):
+        code = getattr(e, "code", 500) or 500
+        # abort(코드, "직접 쓴 안내")는 그대로, Werkzeug 기본 영어 문구는 한국어로 바꾼다
+        msg = e.description if getattr(e, "description", None) not in (None, type(e).description) else ERROR_KO.get(code, "")
         if request.path.startswith("/api/"):
-            return jsonify({"error": e.description}), e.code
-        return render_template("error.html", code=e.code, msg=e.description), e.code
+            return jsonify({"error": msg}), code
+        return render_template("error.html", code=code, msg=msg), code
 
     # ------------------------------------------------------------------ API
     @app.get("/api/problems")
@@ -211,6 +239,8 @@ def create_app(db_url: str | None = None) -> Flask:
 
     @app.post("/api/submit")
     def api_submit():
+        if request.is_json and request.get_json(silent=True) is None:
+            return jsonify({"error": "요청 형식이 올바르지 않습니다 (JSON을 읽을 수 없음)."}), 400
         d = request.get_json(force=True, silent=True) or request.form
         if not hasattr(d, "get"):
             return jsonify({"error": "요청 형식이 올바르지 않습니다."}), 400
@@ -248,7 +278,7 @@ def create_app(db_url: str | None = None) -> Flask:
 
     @app.get("/api/jobs/<int:job_id>")
     def api_job(job_id):
-        job = db.session.get(Job, job_id) or abort(404)
+        job = db.session.get(Job, job_id) or abort(404, f"작업을 찾을 수 없습니다: {job_id}")
         if job.status == "done":
             res = json.loads(job.result_json)
             res["diag_type_ko"] = TYPE_KO.get(res.get("diag_type") or "", "")
@@ -295,6 +325,8 @@ def create_app(db_url: str | None = None) -> Flask:
     @app.post("/api/study/tool")
     def api_study_tool():
         s = _session(_json_body())
+        if s.condition != "tool":
+            abort(400, "이 과제는 도구를 쓸 수 없는 과제입니다.")
         s.used_tool_count = (s.used_tool_count or 0) + 1
         db.session.commit()
         return jsonify({"ok": True, "used_tool_count": s.used_tool_count})
@@ -303,6 +335,8 @@ def create_app(db_url: str | None = None) -> Flask:
     def api_study_answer():
         d = _json_body()
         s = _session(d)
+        if s.opened_at is None:              # 시작 기록이 없으면 걸린 시간을 잴 수 없다 (화면은 새로고침 후 다시 제출)
+            abort(400, "과제 시작 기록이 없습니다. 새로고침한 뒤 다시 제출해 주세요.")
         if s.answered_at is None:
             s.answered_at = now()
             s.answer_text = str(d.get("answer") or "")
