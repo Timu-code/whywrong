@@ -1,0 +1,12 @@
+# 입력 생성 프롬프트 gen_v4: gen_v3에 더해 입력을 "줄마다 문자열 하나인 목록"으로 쓰게 하고, 줄마다 값 개수를 세게 한다.
+# 노리는 것: v3에도 남은 줄 수·형식 오류와 개수 불일치. 비교 기준은 prompt_v3(시드 0~2).
+name: prompt_v4
+problems: all
+bug_sources: [repro, mut]
+methods: [llm]
+models: [qwen2.5-coder:3b]
+seeds: [0]
+budget: 200
+time_budget: 60
+max_rounds: 3
+prompt: gen_v4
