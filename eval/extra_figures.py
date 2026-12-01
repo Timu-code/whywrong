@@ -61,7 +61,7 @@ def _mean_sd(values):
 
 def prompt_chart():
     v2 = _per_seed(r for r in _rows("results/raw/exp_main.jsonl.gz") if r["method"] == "llm")
-    v3 = _per_seed(_rows("results/raw/prompt_v3.jsonl*"))
+    v3 = _per_seed(_rows("results/raw/prompt_v3*.jsonl*"))   # 시드 0(prompt_v3) + 시드 1·2(prompt_v3_s12)
     groups = ["무효 입력\n(전체)", "무효 입력\n(P10 체스판, 보드 8×8 이상)", "반례 발견율"]
     fig, ax = plt.subplots(figsize=(9.5, 5.4))
     style_axes(ax)
