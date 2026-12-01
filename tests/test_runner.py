@@ -78,3 +78,18 @@ def test_python_hangul_output_and_error_are_not_garbled(tmp_path):
     assert run(str(p), "입력\n", 2.0).stdout == "한글 입력\n"
     p.write_text("ㅇㄴㅇ\n", encoding="utf-8")
     assert "ᄋᄂᄋ" in run(str(p), "", 2.0).stderr
+
+
+def test_python_syntax_error_is_compile_error(tmp_path):
+    import pytest
+    from src.runner import CompileError
+    f = _write(tmp_path, "bad.py", "def f(:\n    pass\n")
+    with pytest.raises(CompileError) as e:      # 문법 오류는 반례가 아니라 컴파일 오류처럼 바로 알린다
+        run(f, "")
+    assert "문법 오류" in str(e.value) and "제출 코드" in str(e.value) and str(tmp_path) not in str(e.value)
+
+
+def test_error_message_hides_file_path(tmp_path):
+    f = _write(tmp_path, "re2.py", "a = []\nprint(a[3])\n")
+    r = run(f, "")                              # 웹 제출은 사용자 이름이 든 임시 폴더라 경로를 숨긴다
+    assert "IndexError" in r.stderr and "제출 코드" in r.stderr and str(tmp_path) not in r.stderr

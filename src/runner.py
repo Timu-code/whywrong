@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from dataclasses import dataclass
 
 OK, TLE, RE = "OK", "TLE", "RE"
@@ -76,6 +77,13 @@ def prepare(code_path: str) -> list[str]:
         return _prepared[key]
     lang = lang_of(code_path)
     if lang == "python":
+        # 문법 오류는 어떤 입력에서도 실행되지 않으므로 반례가 아니라 컴파일 언어처럼 바로 알린다 (실행하지 않고 문법만 검사)
+        with open(code_path, encoding="utf-8", errors="replace") as f:
+            src = f.read()
+        try:
+            compile(src, "제출 코드", "exec")
+        except (SyntaxError, ValueError) as e:
+            raise CompileError("문법 오류:\n" + "".join(traceback.format_exception_only(type(e), e)).strip()) from None
         cmd = [PYTHON, *PYTHON_FLAGS, code_path]
     elif lang in ("js", "ts"):
         cmd = ["node", "--no-warnings", *(["--experimental-strip-types"] if lang == "ts" else []), code_path]
@@ -143,7 +151,7 @@ def run(code_path: str, input_str: str, time_limit: float = 2.0) -> Result:
                     env=env,
                 )
             except subprocess.TimeoutExpired as e:
-                return Result(TLE, _decode(e.stdout), _decode(e.stderr), time.perf_counter() - start)
+                return Result(TLE, _decode(e.stdout), _hide_path(_decode(e.stderr), code_path), time.perf_counter() - start)
     finally:
         try:
             os.remove(in_path)
@@ -151,7 +159,12 @@ def run(code_path: str, input_str: str, time_limit: float = 2.0) -> Result:
             pass
     elapsed = time.perf_counter() - start
     status = OK if proc.returncode == 0 else RE
-    return Result(status, _decode(proc.stdout), _decode(proc.stderr), elapsed)
+    return Result(status, _decode(proc.stdout), _hide_path(_decode(proc.stderr), code_path), elapsed)
+
+
+def _hide_path(text: str, code_path: str) -> str:
+    """오류 메시지의 코드 파일 경로(웹 제출은 사용자 이름이 든 임시 폴더)를 "제출 코드"로 바꾼다. 컴파일 오류와 같은 표기."""
+    return text.replace(code_path, "제출 코드") if text else text
 
 
 def _decode(b) -> str:
