@@ -106,7 +106,8 @@ python -m pytest -q -m "slow or not slow"   # 모든 문제·버그를 실제로
 | 시스템 정확성 검증 | `tools/self_check.py` | `self_check.csv` |
 | 예산을 줄였을 때 (천장 효과 확인) | `eval/run_eval.py`, 예산 5·10·20 | `budget_check.md`, `raw/budget_check.jsonl.gz` |
 | AI 생성 오류 분석 | `eval/ai_errors.py` (본 실험 AI 호출 기록) | `ai_errors.txt` |
-| 입력 생성 프롬프트 개선 재측정 | `prompt_v3` | `prompt_v3.md`, `raw/prompt_v3.jsonl.gz` |
+| 입력 생성 프롬프트 개선 재측정 (gen_v3 채택, gen_v4 미채택) | `prompt_v3`, `prompt_v3_s12`, `prompt_v4` | `prompt_v3.md`, `raw/prompt_v3*.jsonl.gz`, `raw/prompt_v4.jsonl.gz` |
+| 원인 진단에 실행 기록 넣기 (diag_v4, 미채택) | `eval/diag_eval.py --prompt diag_v4` | `diag_v4.md`, `raw/diag_qwen2.5-coder_3b_diag_v4.jsonl.gz` → `diag_review_qwen2.5-coder_3b_diag_v4.csv` |
 | AI 없이 의심 줄 찾기 (실험 ④와 비교) | `eval/localize_eval.py` | `localize.md`, `localize.csv` |
 | 추가 그래프 (프롬프트 개선, 원인 설명 채점) | `eval/extra_figures.py` | `extra/*.png` |
 | 예비 사용 평가 | 웹 `/study/<참가자>/1` | `user_study.csv`, `user_study.md` |
@@ -155,7 +156,7 @@ src/
   gen_basic.py  gen_llm.py  llm.py       방법 5종, LLM 호출
   minimize.py  diagnose.py               반례 최소화, 원인 진단
   pipeline.py                            반례 찾기 전체 흐름, CLI
-  stepper.py  _trace_values.py          반례로 실행 따라가기 (줄마다 바뀐 변수, 웹 결과 화면)
+  stepper.py  _trace_values.py          반례로 실행 따라가기 (줄마다 바뀐 변수, 웹 결과 화면·진단 실험 diag_v4)
   localize.py  _trace.py                 AI 없이 의심 줄 찾기 (원인 진단과 비교하는 추가 실험)
 eval/         실험 실행, 원인 진단 평가, 결과 표·그래프, 추가 분석(AI 오류, 의심 줄 찾기, 추가 그래프)
 tools/        문제 점검, 변이 버그 생성, 정확성 검증, 한 줄 재현, LLM 속도 측정, 여러 실험 차례로 실행

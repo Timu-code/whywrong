@@ -96,6 +96,11 @@ installed_models() -> [이름, ...]   # Ollama에 설치된 글쓰기 모델 (�
 
 # src/stepper.py (웹 결과 화면: 반례로 실행 따라가기, Python만)
 trace_values(code_path, input_str, time_limit=2.0, max_steps=80) -> {"steps": [{"line", "code", "changes"}], "total", "cut", "error"} | None
+trace_text(trace, max_steps=40) -> str   # 진단 프롬프트용 짧은 기록 ("단계. line N: 바뀐 변수"). diag_v4 실험에서만 씀
+
+# src/diagnose.py
+diagnose(problem, code, cex_input, expected, actual, fail_status, model, lang="Python",
+         prompt_version="diag_v2", trace="") -> {"type", "rule_type", "line", "explanation", "fix_hint", "llm_type", "llm_time"}
 
 # src/localize.py (추가 실험: AI 없이 의심 줄 찾기)
 localize(problem, bug_path, extra_inputs=()) -> {"ranking": [(줄, 점수), ...], "runs", "fails", "skipped"}

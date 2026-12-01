@@ -22,6 +22,8 @@ STEPS = [
       "--out", "results/main"]),
     ("교차 검산 (pandas 없이 다시 계산, results/main/crosscheck.md와 비교)", [PY, "eval/crosscheck.py"]),
     ("실험 ④ 원인 진단 요약", [PY, "eval/diag_eval.py", "--summary", RAW + "diag_qwen2.5-coder_3b.jsonl.gz"]),
+    ("원인 진단에 실행 기록 넣기 요약 (diag_v4, 미채택)",
+     [PY, "eval/diag_eval.py", "--summary", RAW + "diag_qwen2.5-coder_3b_diag_v4.jsonl.gz"]),
     ("추가 그래프 (results/extra)", [PY, "eval/extra_figures.py"]),
     ("구조 그림 (docs/figures)", [PY, "docs/make_figures.py"]),
 ]
