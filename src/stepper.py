@@ -39,3 +39,22 @@ def trace_values(code_path: str, input_str: str, time_limit: float = 2.0, max_st
     for st in rec["steps"]:
         st["code"] = src[st["line"] - 1].rstrip() if 0 < st["line"] <= len(src) else ""   # 들여쓰기는 살린다 (반복문 안인지 보이게)
     return rec
+
+
+def trace_text(rec: dict | None, max_steps: int = 40) -> str:
+    """AI 진단 프롬프트용 짧은 실행 기록: 한 줄 = "단계. line N: 바뀐 변수" (코드는 프롬프트에 줄 번호와 함께 따로 있음).
+
+    작은 모델의 문맥 길이를 넘지 않도록 처음 max_steps 단계만 쓰고, 잘렸으면 그렇다고 적는다.
+    """
+    if not rec or not rec.get("steps"):
+        return "(no trace available)"
+    lines = []
+    for i, st in enumerate(rec["steps"][:max_steps], 1):
+        ch = ", ".join(f"{k}={v}" for k, v in st["changes"].items()) or "-"
+        lines.append(f"{i}. line {st['line']}: {ch}")
+    shown = min(len(rec["steps"]), max_steps)
+    if rec.get("total", shown) > shown:
+        lines.append(f"... (first {shown} of {rec['total']} steps shown)")
+    if rec.get("error"):
+        lines.append(f"an exception was raised at line {rec['error']}")   # _trace_values는 예외가 난 줄 번호를 남긴다
+    return "\n".join(lines)

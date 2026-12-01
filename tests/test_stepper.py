@@ -27,3 +27,13 @@ def test_error_line_is_reported(tmp_path):
     path = _code(tmp_path, "a = [1]\nb = a[3]\n")
     t = trace_values(path, "")
     assert t["error"] == 2
+
+
+def test_trace_text_for_prompt(tmp_path):
+    from src.stepper import trace_text
+    path = _code(tmp_path, "n = int(input())\nbest = 0\nfor x in range(n):\n    best = max(best, -x)\nprint(best)\n")
+    text = trace_text(trace_values(path, "3\n"), max_steps=4)
+    rows = text.split("\n")
+    assert rows[0] == "1. line 1: n=3" and rows[1] == "2. line 2: best=0" and len(rows) == 5
+    assert rows[-1].startswith("... (first 4 of ")            # 잘렸으면 잘렸다고 적는다
+    assert trace_text(None) == "(no trace available)"

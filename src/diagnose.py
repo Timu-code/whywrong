@@ -16,6 +16,7 @@ from .problem import Problem
 PROMPT_VERSION = "diag_v2"   # v1은 예시 JSON의 "..."를 작은 모델이 그대로 베껴 씀
 TYPES = ("BOUND", "INIT", "CASE", "LOGIC", "TLE", "RTE", "IO")
 PROMPT_TOKENS = {"diag_v3": 600, "diag_v3b": 600}   # v3는 "trace"를 먼저 쓰므로 생성 토큰을 더 준다
+TRACE_PROMPTS = {"diag_v4"}   # 반례로 실제 실행한 기록(src/stepper.py)을 프롬프트에 넣는 버전 (Python만)
 _RTE_ERRORS = ("IndexError", "KeyError", "RecursionError", "ZeroDivisionError", "ValueError",
                "TypeError", "AttributeError", "UnboundLocalError", "NameError", "MemoryError")
 
@@ -54,8 +55,10 @@ def _clip(s: str, n: int = 600) -> str:
 
 def diagnose(problem: Problem, code: str, cex_input: str, expected: str, actual: str, fail_status: str,
              model: str = llm.DEFAULT_MODEL, use_llm: bool = True, lang: str = "Python",
-             prompt_version: str = PROMPT_VERSION) -> dict:
-    """{"type", "rule_type", "line", "explanation", "fix_hint", "llm_type", "llm_time"}"""
+             prompt_version: str = PROMPT_VERSION, trace: str = "") -> dict:
+    """{"type", "rule_type", "line", "explanation", "fix_hint", "llm_type", "llm_time"}
+
+    trace: 반례 입력으로 실행한 기록(stepper.trace_text). TRACE_PROMPTS 버전에서만 쓰인다."""
     rt = rule_type(fail_status, expected, actual)
     out = {"type": rt, "rule_type": rt, "line": None, "explanation": "", "fix_hint": "", "llm_type": None,
            "llm_time": 0.0}
@@ -64,7 +67,7 @@ def diagnose(problem: Problem, code: str, cex_input: str, expected: str, actual:
     hint = f"\nNote: an automatic check already classified this as {rt}.\n" if rt else ""
     prompt = llm.render_prompt(prompt_version, lang=lang, problem=problem.summary, code=_numbered(code),
                                input=_clip(cex_input), expected=_clip(expected), actual=_clip(actual),
-                               status=fail_status, rule_hint=hint)
+                               status=fail_status, rule_hint=hint, trace=trace or "(no trace available)")
     r = None
     for attempt in range(2):            # 내용 없는 답("...")이거나 한국어가 아니면 한 번 다시 요청
         r = llm.generate_json(prompt, model=model, prompt_version=prompt_version, temperature=0.2 + 0.3 * attempt,

@@ -62,3 +62,14 @@ def test_english_answer_is_retried(monkeypatch):
     monkeypatch.setattr(dg.llm, "generate_json", fake)
     d = dg.diagnose(p, "x", "2\n-1 -2\n", "-1\n", "0\n", "WA")
     assert len(calls) == 2 and d["explanation"].startswith("최댓값")
+
+
+def test_trace_goes_into_v4_prompt_only(monkeypatch):
+    p = load_problem("P00")
+    seen = []
+    monkeypatch.setattr(dg.llm, "generate_json", lambda prompt, *a, **k: seen.append(prompt) or LLMResponse(
+        True, {"type": "INIT", "line": 2, "explanation": "최댓값을 0으로 시작함", "fix_hint": "첫 값으로 시작"}, "", 0.1, 5))
+    dg.diagnose(p, "x", "2\n-1 -2\n", "-1\n", "0\n", "WA", prompt_version="diag_v4", trace="1. line 2: best=0")
+    dg.diagnose(p, "x", "2\n-1 -2\n", "-1\n", "0\n", "WA", prompt_version="diag_v2", trace="1. line 2: best=0")
+    assert "1. line 2: best=0" in seen[0] and "Execution trace" in seen[0]
+    assert "best=0" not in seen[1]                             # 기존 프롬프트는 그대로

@@ -108,13 +108,19 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
         rec["cex_size_min"] = rec["cex_size_raw"]
 
     if rec["found"] and do_diagnose:
-        from .diagnose import diagnose
+        from .diagnose import PROMPT_VERSION, TRACE_PROMPTS, diagnose
         if on_progress:
             on_progress(execs + invalid, budget, "diagnose")
+        trace = ""
+        if (diag_prompt or PROMPT_VERSION) in TRACE_PROMPTS and lang == "python":
+            # 진단 근거: 최소 반례로 실제 실행한 줄별 기록 (웹의 "실행 따라가기"와 같은 기록이라 함께 돌려준다)
+            from .stepper import trace_text, trace_values
+            rec["trace"] = trace_values(bug, rec["cex_input"], problem.time_limit)
+            trace = trace_text(rec["trace"])
         try:
             d = diagnose(problem, code, rec["cex_input"], rec["expected"], rec["actual"], rec["fail_status"],
                          model=diag_model or model or _llm.DEFAULT_MODEL, lang=LANGS[lang]["name"],
-                         **({"prompt_version": diag_prompt} if diag_prompt else {}))
+                         trace=trace, **({"prompt_version": diag_prompt} if diag_prompt else {}))
         except _llm.LLMUnavailable as e:
             if not diag_soft:
                 raise
@@ -136,7 +142,7 @@ def explain(problem_id: str, code_text: str, method: str = "hybrid", model: str 
         rec = find_counterexample(problem, path, method=method, budget=budget, model=model,
                                   on_progress=on_progress, do_minimize=True, do_diagnose=True,
                                   diag_model=model, diag_soft=True)
-        if rec["found"] and lang == "python":
+        if rec["found"] and lang == "python" and "trace" not in rec:   # 진단이 이미 기록을 만들었으면 그대로 쓴다
             # 반례로 실행 따라가기: 줄마다 바뀐 변수 (사용자가 반례를 직접 해석하도록, 실패해도 결과는 그대로)
             from .stepper import trace_values
             rec["trace"] = trace_values(path, rec["cex_input"], problem.time_limit)
