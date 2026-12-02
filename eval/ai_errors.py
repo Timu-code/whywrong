@@ -1,9 +1,10 @@
 """본 실험 AI 호출 기록에서 무효 입력을 다시 검증해 이유를 유형별로 센다 (보고서 7.4절).
 
-    python eval/ai_errors.py ../whywrong-exp/logs/llm_calls.jsonl --model qwen2.5-coder:3b
+    python eval/ai_errors.py ../실험기록/exp_main_llm_calls.jsonl --model qwen2.5-coder:3b
     python eval/ai_errors.py logs/llm_calls.jsonl --prompt gen_v3          # 프롬프트 개선 재측정
 
 호출 기록(logs/llm_calls.jsonl)에는 AI 답 원문만 있으므로, 입력을 꺼내 문제별 validate.py로 다시 검사한다.
+기록은 용량이 커서 커밋하지 않는다. 본 실험 기록은 저장소 밖 ../실험기록/에 보관했다.
 """
 import argparse
 import collections
