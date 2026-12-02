@@ -1,4 +1,4 @@
-"""한 줄 재현: 저장소의 원자료(results/raw)로 결과 표·그래프·검산·그림을 모두 다시 만들고, 저장소와 같은지 확인한다.
+"""한 줄 재현: 저장소의 원자료(results/raw)로 결과 표·그래프·검산을 모두 다시 만들고, 저장소와 같은지 확인한다.
 
     python tools/reproduce.py            # 몇 분, AI(Ollama) 필요 없음
     python tools/reproduce.py --full     # + 느린 테스트 포함 전체 테스트, 문제 패키지 점검
@@ -25,7 +25,6 @@ STEPS = [
     ("원인 진단에 실행 기록 넣기 요약 (diag_v4, 미채택)",
      [PY, "eval/diag_eval.py", "--summary", RAW + "diag_qwen2.5-coder_3b_diag_v4.jsonl.gz"]),
     ("추가 그래프 (results/extra)", [PY, "eval/extra_figures.py"]),
-    ("구조 그림 (docs/figures)", [PY, "docs/make_figures.py"]),
 ]
 FULL = [
     ("문제 패키지 점검", [PY, "tools/check_problem.py", "--all"]),
@@ -54,7 +53,7 @@ def main() -> int:
     results = [(name, run(name, cmd)) for name, cmd in steps]
 
     print("\n== 저장소와 비교 (다시 만든 파일이 커밋된 것과 같은지)")
-    diff = subprocess.run(["git", "status", "--short", "--", "results", "docs/figures"], cwd=ROOT,
+    diff = subprocess.run(["git", "status", "--short", "--", "results"], cwd=ROOT,
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     changed = [l for l in diff.stdout.splitlines() if l.strip()]
     if diff.returncode != 0:
@@ -64,7 +63,7 @@ def main() -> int:
         for line in changed:
             print("   " + line)
     else:
-        print("   바뀐 파일 없음 — 결과가 그대로 재현됐다")
+        print("   바뀐 파일 없음: 결과가 그대로 재현됐다")
 
     failed = [n for n, ok in results if not ok]
     print("\n" + ("모든 단계 성공" if not failed else "실패한 단계: " + ", ".join(failed)))

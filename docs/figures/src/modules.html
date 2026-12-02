@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>모듈 구조</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --color-paper: #fbfcfe; --color-ink: #1c2a44; --color-muted: #5b6b85;
+            --font-sans: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif; }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1240px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.5rem; }
+    .lead { color: var(--color-muted); font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1200px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>모듈 구조</h1>
+    <p class="lead">위 층이 아래 층을 부른다. 웹·실험·도구·명령줄 네 곳이 모두 같은 반례 찾기 흐름(src/pipeline.py)을 쓴다.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1200 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="modules-title modules-desc">
+        <title id="modules-title">모듈 구조</title>
+        <desc id="modules-desc">네 층으로 쌓인 모듈 구조. 웹, 실험, 도구, 명령줄이 src/pipeline.py 하나를 부르고, pipeline.py가 입력 생성·판정·최소화·실행 추적·AI 입력 요청·원인 진단 모듈을 부르며, 이들은 코드 실행, 문제 규칙, AI 호출 공통 모듈을 쓴다.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5b6b85"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d1352f"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2457c5"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#fbfcfe"/>
+
+        <!-- Direction indicator (left margin) -->
+        <line x1="40" y1="40" x2="40" y2="436" stroke="#5b6b85" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+        <!-- Layer bands -->
+        <rect x="64" y="32" width="1112" height="96" rx="8" fill="#fbfcfe" stroke="rgba(28,42,68,0.12)" stroke-width="1"/>
+        <rect x="64" y="140" width="1112" height="80" rx="8" fill="rgba(209,53,47,0.05)" stroke="#d1352f" stroke-width="1.4"/>
+        <rect x="64" y="232" width="1112" height="96" rx="8" fill="#fbfcfe" stroke="rgba(28,42,68,0.12)" stroke-width="1"/>
+        <rect x="64" y="340" width="1112" height="96" rx="8" fill="#eef2f8" stroke="rgba(28,42,68,0.12)" stroke-width="1"/>
+
+        <!-- Layer names -->
+        <text x="84" y="76" font-family="'Malgun Gothic', sans-serif" font-size="18" font-weight="700" fill="#1c2a44">쓰는 곳</text>
+        <text x="84" y="100" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">4곳</text>
+        <text x="84" y="176" font-family="'Malgun Gothic', sans-serif" font-size="18" font-weight="700" fill="#1c2a44">전체 흐름</text>
+        <text x="84" y="200" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">하나만</text>
+        <text x="84" y="276" font-family="'Malgun Gothic', sans-serif" font-size="18" font-weight="700" fill="#1c2a44">단계별 기능</text>
+        <text x="84" y="300" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">src/</text>
+        <text x="84" y="384" font-family="'Malgun Gothic', sans-serif" font-size="18" font-weight="700" fill="#1c2a44">공통 기능</text>
+        <text x="84" y="408" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">src/</text>
+
+        <!-- Layer 1: callers (4 chips, w 224, gap 12, from x 228) -->
+        <rect x="228" y="48" width="224" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="244" y="74" font-family="Consolas, ui-monospace, monospace" font-size="16" font-weight="700" fill="#1c2a44">web/</text>
+        <text x="244" y="98" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">웹 화면 (Flask)</text>
+        <rect x="464" y="48" width="224" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="480" y="74" font-family="Consolas, ui-monospace, monospace" font-size="16" font-weight="700" fill="#1c2a44">eval/</text>
+        <text x="480" y="98" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">실험 실행·집계</text>
+        <rect x="700" y="48" width="224" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="716" y="74" font-family="Consolas, ui-monospace, monospace" font-size="16" font-weight="700" fill="#1c2a44">tools/</text>
+        <text x="716" y="98" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">검증·재현 도구</text>
+        <rect x="936" y="48" width="224" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="952" y="74" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">python -m src.pipeline</text>
+        <text x="952" y="98" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">명령줄</text>
+
+        <!-- Layer 2: pipeline (focal) -->
+        <rect x="228" y="156" width="340" height="48" rx="6" fill="#ffffff" stroke="#d1352f" stroke-width="1.2"/>
+        <text x="244" y="186" font-family="Consolas, ui-monospace, monospace" font-size="16" font-weight="700" fill="#1c2a44">pipeline.py</text>
+        <text x="372" y="186" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">반례 찾기 전체 흐름</text>
+        <text x="592" y="186" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">입력 만들기 → 규칙 검사 → 실행 비교 → 반례 줄이기 → 원인 확정·설명</text>
+
+        <!-- Layer 3: steps (6 chips, w 148, gap 8, from x 228) -->
+        <rect x="228" y="248" width="148" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="240" y="274" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">gen_basic.py</text>
+        <text x="240" y="298" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">무작위·경계값</text>
+        <rect x="384" y="248" width="148" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="396" y="274" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">judge.py</text>
+        <text x="396" y="298" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">정답과 비교</text>
+        <rect x="540" y="248" width="148" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="552" y="274" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">minimize.py</text>
+        <text x="552" y="298" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">반례 줄이기</text>
+        <rect x="696" y="248" width="148" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="708" y="274" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">stepper.py</text>
+        <text x="708" y="298" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">실행 따라가기</text>
+        <rect x="852" y="248" width="148" height="64" rx="6" fill="#ffffff" stroke="#5b6b85" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <text x="864" y="274" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">gen_llm.py</text>
+        <text x="864" y="298" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">AI 입력 요청</text>
+        <rect x="1008" y="248" width="148" height="64" rx="6" fill="#ffffff" stroke="#5b6b85" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <text x="1020" y="274" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">diagnose.py</text>
+        <text x="1020" y="298" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">원인 판단·설명</text>
+
+        <!-- Layer 4: shared (3 chips) -->
+        <rect x="228" y="356" width="300" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="244" y="382" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">runner.py</text>
+        <text x="244" y="406" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">코드 실행 (6개 언어)</text>
+        <rect x="540" y="356" width="300" height="64" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <text x="556" y="382" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">problem.py</text>
+        <text x="556" y="406" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">문제·입력 규칙</text>
+        <rect x="852" y="356" width="304" height="64" rx="6" fill="#ffffff" stroke="#5b6b85" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <text x="868" y="382" font-family="Consolas, ui-monospace, monospace" font-size="15" font-weight="700" fill="#1c2a44">llm.py</text>
+        <text x="868" y="406" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">AI 모델 호출 (Ollama)</text>
+
+        <!-- Legend -->
+        <line x1="64" y1="464" x2="1176" y2="464" stroke="rgba(28,42,68,0.12)" stroke-width="1"/>
+        <rect x="64" y="492" width="24" height="16" rx="3" fill="#ffffff" stroke="#1c2a44" stroke-width="1.2"/>
+        <text x="96" y="505" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">규칙·실행 (AI 없음)</text>
+        <rect x="280" y="492" width="24" height="16" rx="3" fill="#ffffff" stroke="#5b6b85" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text x="312" y="505" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">AI를 부르는 모듈</text>
+        <rect x="480" y="492" width="24" height="16" rx="3" fill="rgba(209,53,47,0.05)" stroke="#d1352f" stroke-width="1.4"/>
+        <text x="512" y="505" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">모든 쓰는 곳이 거치는 한 곳</text>
+        <line x1="776" y1="500" x2="804" y2="500" stroke="#5b6b85" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <text x="816" y="505" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">왼쪽 화살표: 위 층이 아래 층을 부른다</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

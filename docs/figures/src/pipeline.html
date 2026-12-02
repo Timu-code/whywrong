@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>반례를 찾는 과정</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #fbfcfe;
+      --color-ink: #1c2a44;
+      --color-muted: #5b6b85;
+      --font-sans: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.5rem; }
+    .lead { color: var(--color-muted); font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1120px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>반례를 찾는 과정</h1>
+    <p class="lead">틀린 코드를 넣으면 그 코드가 틀리는 입력(반례)을 찾아 보여 준다. AI는 위 칸에서 후보만 내고, 반례인지는 아래 칸에서 코드를 실제로 실행해 정한다.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1120 568" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pipeline-title pipeline-desc">
+        <title id="pipeline-title">반례를 찾는 과정</title>
+        <desc id="pipeline-desc">입력 후보를 만들고, 규칙 검사와 정답 코드와의 실행 비교로 반례를 판정한 뒤, 반례를 줄이고 원인을 확정해 결과 화면에 보여 주는 흐름. AI는 후보 제안과 원인 설명만 맡는다.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5b6b85"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d1352f"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2457c5"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#fbfcfe"/>
+
+        <!-- Lanes -->
+        <rect x="20" y="24" width="900" height="192" rx="8" fill="#f4f6f8" stroke="rgba(28,42,68,0.12)" stroke-width="1"/>
+        <rect x="20" y="232" width="900" height="192" rx="8" fill="#fbfcfe" stroke="rgba(28,42,68,0.12)" stroke-width="1"/>
+        <text x="36" y="56" font-family="'Malgun Gothic', sans-serif" font-size="16" font-weight="700" fill="#1c2a44">후보를 내는 쪽<tspan font-weight="400" fill="#56657e"> · AI가 포함되어 틀릴 수 있음</tspan></text>
+        <text x="36" y="404" font-family="'Malgun Gothic', sans-serif" font-size="16" font-weight="700" fill="#1c2a44">판정하는 쪽<tspan font-weight="400" fill="#56657e"> · 코드를 실제로 실행해 정함, AI 관여 없음</tspan></text>
+
+        <!-- Arrows (drawn first) -->
+        <path d="M 102,192 V 300 Q 102,308 110,308 H 216" fill="none" stroke="#5b6b85" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="356" y1="308" x2="400" y2="308" stroke="#5b6b85" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="540" y1="308" x2="584" y2="308" stroke="#d1352f" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+        <line x1="724" y1="308" x2="768" y2="308" stroke="#5b6b85" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <path d="M 654,256 V 148 Q 654,140 662,140 H 768" fill="none" stroke="#5b6b85" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="908" y1="308" x2="952" y2="308" stroke="#5b6b85" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <line x1="908" y1="140" x2="952" y2="140" stroke="#5b6b85" stroke-width="1.4" marker-end="url(#arrow)"/>
+        <!-- Feedback to the generator (dashed) -->
+        <path d="M 286,256 V 172 Q 286,164 278,164 H 172" fill="none" stroke="#5b6b85" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M 470,256 V 132 Q 470,124 462,124 H 172" fill="none" stroke="#5b6b85" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels -->
+        <rect x="360" y="278" width="36" height="18" rx="2" fill="#fbfcfe"/>
+        <text x="378" y="292" font-family="'Malgun Gothic', sans-serif" font-size="15" font-weight="500" fill="#56657e" text-anchor="middle">통과</text>
+        <rect x="544" y="278" width="36" height="18" rx="2" fill="#fbfcfe"/>
+        <text x="562" y="292" font-family="'Malgun Gothic', sans-serif" font-size="15" font-weight="700" fill="#d1352f" text-anchor="middle">다름</text>
+        <rect x="188" y="134" width="80" height="18" rx="2" fill="#f4f6f8"/>
+        <text x="228" y="148" font-family="'Malgun Gothic', sans-serif" font-size="15" font-weight="500" fill="#56657e" text-anchor="middle">버린 이유</text>
+        <rect x="332" y="94" width="92" height="18" rx="2" fill="#f4f6f8"/>
+        <text x="378" y="108" font-family="'Malgun Gothic', sans-serif" font-size="15" font-weight="500" fill="#56657e" text-anchor="middle">통과한 입력</text>
+
+        <!-- 1 입력 만들기 (AI 포함) -->
+        <rect x="32" y="88" width="140" height="104" rx="6" fill="#fbfcfe"/>
+        <rect x="32" y="88" width="140" height="104" rx="6" fill="#ffffff" stroke="#5b6b85" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <rect x="40" y="96" width="20" height="16" rx="2" fill="none" stroke="rgba(91,107,133,0.6)" stroke-width="0.8"/>
+        <text x="50" y="108" font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#5b6b85" text-anchor="middle">1</text>
+        <text x="102" y="136" font-family="'Malgun Gothic', sans-serif" font-size="20" font-weight="700" fill="#1c2a44" text-anchor="middle">입력 만들기</text>
+        <text x="102" y="160" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">무작위·경계값</text>
+        <text x="102" y="180" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">AI 제안 입력</text>
+
+        <!-- 2 규칙 검사 -->
+        <rect x="216" y="256" width="140" height="104" rx="6" fill="#fbfcfe"/>
+        <rect x="216" y="256" width="140" height="104" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1.2"/>
+        <rect x="224" y="264" width="20" height="16" rx="2" fill="none" stroke="rgba(28,42,68,0.4)" stroke-width="0.8"/>
+        <text x="234" y="276" font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#5b6b85" text-anchor="middle">2</text>
+        <text x="286" y="304" font-family="'Malgun Gothic', sans-serif" font-size="20" font-weight="700" fill="#1c2a44" text-anchor="middle">규칙 검사</text>
+        <text x="286" y="328" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">문제 조건에</text>
+        <text x="286" y="348" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">안 맞으면 버림</text>
+
+        <!-- 3 실행 비교 (focal) -->
+        <rect x="400" y="256" width="140" height="104" rx="6" fill="#fbfcfe"/>
+        <rect x="400" y="256" width="140" height="104" rx="6" fill="rgba(209,53,47,0.08)" stroke="#d1352f" stroke-width="1.6"/>
+        <rect x="408" y="264" width="20" height="16" rx="2" fill="none" stroke="rgba(209,53,47,0.5)" stroke-width="0.8"/>
+        <text x="418" y="276" font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#d1352f" text-anchor="middle">3</text>
+        <text x="470" y="304" font-family="'Malgun Gothic', sans-serif" font-size="20" font-weight="700" fill="#1c2a44" text-anchor="middle">실행 비교</text>
+        <text x="470" y="328" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">정답 코드와</text>
+        <text x="470" y="348" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">출력을 비교</text>
+
+        <!-- 4 반례 줄이기 -->
+        <rect x="584" y="256" width="140" height="104" rx="6" fill="#fbfcfe"/>
+        <rect x="584" y="256" width="140" height="104" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1.2"/>
+        <rect x="592" y="264" width="20" height="16" rx="2" fill="none" stroke="rgba(28,42,68,0.4)" stroke-width="0.8"/>
+        <text x="602" y="276" font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#5b6b85" text-anchor="middle">4</text>
+        <text x="654" y="304" font-family="'Malgun Gothic', sans-serif" font-size="20" font-weight="700" fill="#1c2a44" text-anchor="middle">반례 줄이기</text>
+        <text x="654" y="328" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">작은 입력으로</text>
+        <text x="654" y="348" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">줄여 보기 쉽게</text>
+
+        <!-- 5 원인 확정 -->
+        <rect x="768" y="256" width="140" height="104" rx="6" fill="#fbfcfe"/>
+        <rect x="768" y="256" width="140" height="104" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1.2"/>
+        <rect x="776" y="264" width="20" height="16" rx="2" fill="none" stroke="rgba(28,42,68,0.4)" stroke-width="0.8"/>
+        <text x="786" y="276" font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#5b6b85" text-anchor="middle">5</text>
+        <text x="838" y="304" font-family="'Malgun Gothic', sans-serif" font-size="20" font-weight="700" fill="#1c2a44" text-anchor="middle">원인 확정</text>
+        <text x="838" y="328" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">시간 초과·오류</text>
+        <text x="838" y="348" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">출력 형식</text>
+
+        <!-- 5 원인 설명 (AI) -->
+        <rect x="768" y="88" width="140" height="104" rx="6" fill="#fbfcfe"/>
+        <rect x="768" y="88" width="140" height="104" rx="6" fill="#ffffff" stroke="#5b6b85" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <rect x="776" y="96" width="20" height="16" rx="2" fill="none" stroke="rgba(91,107,133,0.6)" stroke-width="0.8"/>
+        <text x="786" y="108" font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#5b6b85" text-anchor="middle">5</text>
+        <text x="838" y="136" font-family="'Malgun Gothic', sans-serif" font-size="20" font-weight="700" fill="#1c2a44" text-anchor="middle">원인 설명</text>
+        <text x="838" y="160" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">원인과 의심 줄</text>
+        <text x="838" y="180" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">AI가 추정</text>
+
+        <!-- 결과 화면 -->
+        <rect x="952" y="88" width="140" height="272" rx="6" fill="#fbfcfe"/>
+        <rect x="952" y="88" width="140" height="272" rx="6" fill="#eef2f8" stroke="rgba(28,42,68,0.3)" stroke-width="1"/>
+        <text x="1022" y="128" font-family="'Malgun Gothic', sans-serif" font-size="20" font-weight="700" fill="#1c2a44" text-anchor="middle">결과 화면</text>
+        <line x1="968" y1="148" x2="1076" y2="148" stroke="rgba(28,42,68,0.12)" stroke-width="1"/>
+        <text x="1022" y="184" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">반례 입력</text>
+        <text x="1022" y="216" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">정답·실제 출력</text>
+        <text x="1022" y="248" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">실행 따라가기</text>
+        <text x="1022" y="280" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">확정된 원인</text>
+        <text x="1022" y="312" font-family="'Malgun Gothic', sans-serif" font-size="16" fill="#56657e" text-anchor="middle">AI 설명(추정)</text>
+
+        <!-- Example -->
+        <line x1="20" y1="448" x2="1092" y2="448" stroke="rgba(28,42,68,0.12)" stroke-width="1"/>
+        <text x="20" y="480" font-family="'Malgun Gothic', sans-serif" font-size="16" font-weight="700" fill="#1c2a44">예)<tspan font-weight="400" fill="#56657e" dx="12">구간 합 문제에서 입력 「2 2 / -1 0」 → 정답 코드는 -1, 제출 코드는 0을 출력 → 출력이 달라 반례로 채택</tspan></text>
+
+        <!-- Legend -->
+        <rect x="20" y="520" width="24" height="16" rx="3" fill="#ffffff" stroke="#1c2a44" stroke-width="1.2"/>
+        <text x="52" y="533" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">실행으로 확인</text>
+        <rect x="184" y="520" width="24" height="16" rx="3" fill="#ffffff" stroke="#5b6b85" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text x="216" y="533" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">AI가 낸 것 (틀릴 수 있음)</text>
+        <rect x="444" y="520" width="24" height="16" rx="3" fill="rgba(209,53,47,0.08)" stroke="#d1352f" stroke-width="1.4"/>
+        <text x="476" y="533" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">반례 판정</text>
+        <line x1="584" y1="528" x2="612" y2="528" stroke="#5b6b85" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="624" y="533" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">되먹임: 알려 주고 다시 제안받음</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

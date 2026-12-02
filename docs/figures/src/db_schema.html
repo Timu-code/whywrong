@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DB 스키마</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --color-paper: #fbfcfe; --color-ink: #1c2a44; --color-muted: #5b6b85;
+            --font-sans: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif; }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1290px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.5rem; }
+    .lead { color: var(--color-muted); font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1248px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>DB 스키마 (SQLite)</h1>
+    <p class="lead">웹이 쓰는 표 3개(web/models.py). 제출(submission) 하나마다 반례 찾기 작업(job)이 하나 생긴다. study_session은 예비 사용 평가 기록이다.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1248 484" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="db-schema-title db-schema-desc">
+        <title id="db-schema-title">DB 스키마 (SQLite)</title>
+        <desc id="db-schema-desc">submission, job, study_session 세 표의 열과 SQL 타입. job.submission_id가 submission.id를 가리키는 외래키이고 제출 하나에 작업 하나가 생긴다. study_session은 다른 표와 외래키로 이어지지 않는다.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5b6b85"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d1352f"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2457c5"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#fbfcfe"/>
+
+        <!-- FK connector: job.submission_id (row 2) -> submission.id (row 1) -->
+        <path d="M 440,108 H 420 Q 412,108 412,100 V 88 Q 412,80 404,80 H 384" fill="none" stroke="#2457c5" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+        <rect x="414" y="118" width="24" height="16" rx="2" fill="#fbfcfe"/>
+        <text x="426" y="130" font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#2457c5" text-anchor="middle">1:1</text>
+
+        <!-- ===== submission (x 16, w 368) ===== -->
+        <rect x="16" y="24" width="368" height="292" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <path d="M 16,64 V 30 Q 16,24 22,24 H 378 Q 384,24 384,30 V 64 Z" fill="#eef2f8"/>
+        <line x1="16" y1="64" x2="384" y2="64" stroke="rgba(28,42,68,0.2)" stroke-width="1"/>
+        <text x="28" y="50" font-family="Consolas, ui-monospace, monospace" font-size="16" font-weight="700" fill="#1c2a44">submission</text>
+        <text x="372" y="50" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e" text-anchor="end">제출</text>
+        <rect x="17" y="92" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="17" y="148" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="17" y="204" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="17" y="260" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <g font-family="Consolas, ui-monospace, monospace" font-size="14" fill="#1c2a44">
+          <text x="28" y="83" font-weight="700">id</text>
+          <text x="28" y="111">problem_id</text>
+          <text x="28" y="139">code</text>
+          <text x="28" y="167">lang</text>
+          <text x="28" y="195">method</text>
+          <text x="28" y="223">model</text>
+          <text x="28" y="251">source</text>
+          <text x="28" y="279">subject</text>
+          <text x="28" y="307">created_at</text>
+        </g>
+        <g font-family="'Malgun Gothic', sans-serif" font-size="14" fill="#56657e">
+          <text x="184" y="111">문제 번호</text>
+          <text x="184" y="139">제출 코드</text>
+          <text x="184" y="167">언어</text>
+          <text x="184" y="195">찾기 방법</text>
+          <text x="184" y="223">AI 모델</text>
+          <text x="184" y="251">web / study</text>
+          <text x="184" y="279">피험자 ID</text>
+          <text x="184" y="307">제출 시각</text>
+        </g>
+        <rect x="152" y="70" width="24" height="16" rx="2" fill="none" stroke="rgba(28,42,68,0.4)" stroke-width="0.8"/>
+        <text x="164" y="82" font-family="Consolas, ui-monospace, monospace" font-size="11" fill="#5b6b85" text-anchor="middle">PK</text>
+        <g font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#5b6b85" text-anchor="end">
+          <text x="372" y="83">INTEGER</text>
+          <text x="372" y="111">VARCHAR(16)</text>
+          <text x="372" y="139">TEXT</text>
+          <text x="372" y="167">VARCHAR(16)</text>
+          <text x="372" y="195">VARCHAR(16)</text>
+          <text x="372" y="223">VARCHAR(64)</text>
+          <text x="372" y="251">VARCHAR(16)</text>
+          <text x="372" y="279">VARCHAR(32)</text>
+          <text x="372" y="307">DATETIME</text>
+        </g>
+
+        <!-- ===== job (x 440, w 368) ===== -->
+        <rect x="440" y="24" width="368" height="292" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <path d="M 440,64 V 30 Q 440,24 446,24 H 802 Q 808,24 808,30 V 64 Z" fill="#eef2f8"/>
+        <line x1="440" y1="64" x2="808" y2="64" stroke="rgba(28,42,68,0.2)" stroke-width="1"/>
+        <text x="452" y="50" font-family="Consolas, ui-monospace, monospace" font-size="16" font-weight="700" fill="#1c2a44">job</text>
+        <text x="796" y="50" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e" text-anchor="end">반례 찾기 작업</text>
+        <rect x="441" y="92" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="441" y="148" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="441" y="204" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="441" y="260" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <g font-family="Consolas, ui-monospace, monospace" font-size="14" fill="#1c2a44">
+          <text x="452" y="83" font-weight="700">id</text>
+          <text x="452" y="111" font-weight="700">submission_id</text>
+          <text x="452" y="139">status</text>
+          <text x="452" y="167">done</text>
+          <text x="452" y="195">total</text>
+          <text x="452" y="223">result_json</text>
+          <text x="452" y="251">error</text>
+          <text x="452" y="279">started_at</text>
+          <text x="452" y="307">finished_at</text>
+        </g>
+        <g font-family="'Malgun Gothic', sans-serif" font-size="14" fill="#56657e">
+          <text x="608" y="111">제출 번호</text>
+          <text x="608" y="139">진행 상태</text>
+          <text x="608" y="167">확인한 입력 수</text>
+          <text x="608" y="195">확인할 입력 수</text>
+          <text x="608" y="223">반례·진단 결과</text>
+          <text x="608" y="251">실패 이유</text>
+          <text x="608" y="279">시작 시각</text>
+          <text x="608" y="307">끝난 시각</text>
+        </g>
+        <rect x="576" y="70" width="24" height="16" rx="2" fill="none" stroke="rgba(28,42,68,0.4)" stroke-width="0.8"/>
+        <text x="588" y="82" font-family="Consolas, ui-monospace, monospace" font-size="11" fill="#5b6b85" text-anchor="middle">PK</text>
+        <rect x="576" y="98" width="24" height="16" rx="2" fill="none" stroke="rgba(36,87,197,0.6)" stroke-width="0.8"/>
+        <text x="588" y="110" font-family="Consolas, ui-monospace, monospace" font-size="11" fill="#2457c5" text-anchor="middle">FK</text>
+        <g font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#5b6b85" text-anchor="end">
+          <text x="796" y="83">INTEGER</text>
+          <text x="796" y="111">INTEGER</text>
+          <text x="796" y="139">VARCHAR(16)</text>
+          <text x="796" y="167">INTEGER</text>
+          <text x="796" y="195">INTEGER</text>
+          <text x="796" y="223">TEXT</text>
+          <text x="796" y="251">TEXT</text>
+          <text x="796" y="279">DATETIME</text>
+          <text x="796" y="307">DATETIME</text>
+        </g>
+
+        <!-- ===== study_session (x 864, w 368) ===== -->
+        <rect x="864" y="24" width="368" height="348" rx="6" fill="#ffffff" stroke="#1c2a44" stroke-width="1"/>
+        <path d="M 864,64 V 30 Q 864,24 870,24 H 1226 Q 1232,24 1232,30 V 64 Z" fill="#eef2f8"/>
+        <line x1="864" y1="64" x2="1232" y2="64" stroke="rgba(28,42,68,0.2)" stroke-width="1"/>
+        <text x="876" y="50" font-family="Consolas, ui-monospace, monospace" font-size="16" font-weight="700" fill="#1c2a44">study_session</text>
+        <text x="1220" y="50" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e" text-anchor="end">사용자 실험</text>
+        <rect x="865" y="92" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="865" y="148" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="865" y="204" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="865" y="260" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <rect x="865" y="316" width="366" height="28" fill="rgba(28,42,68,0.025)"/>
+        <g font-family="Consolas, ui-monospace, monospace" font-size="14" fill="#1c2a44">
+          <text x="876" y="83" font-weight="700">id</text>
+          <text x="876" y="111">subject</text>
+          <text x="876" y="139">task_order</text>
+          <text x="876" y="167">problem_id</text>
+          <text x="876" y="195">bug_file</text>
+          <text x="876" y="223">condition</text>
+          <text x="876" y="251">opened_at</text>
+          <text x="876" y="279">answered_at</text>
+          <text x="876" y="307">answer_text</text>
+          <text x="876" y="335">gave_up</text>
+          <text x="876" y="363">used_tool_count</text>
+        </g>
+        <g font-family="'Malgun Gothic', sans-serif" font-size="14" fill="#56657e">
+          <text x="1032" y="111">피험자 ID</text>
+          <text x="1032" y="139">과제 순서</text>
+          <text x="1032" y="167">문제 번호</text>
+          <text x="1032" y="195">버그 코드</text>
+          <text x="1032" y="223">tool / none</text>
+          <text x="1032" y="251">과제 시작</text>
+          <text x="1032" y="279">답한 시각</text>
+          <text x="1032" y="307">적은 원인</text>
+          <text x="1032" y="335">포기 여부</text>
+          <text x="1032" y="363">도구 사용 수</text>
+        </g>
+        <rect x="1000" y="70" width="24" height="16" rx="2" fill="none" stroke="rgba(28,42,68,0.4)" stroke-width="0.8"/>
+        <text x="1012" y="82" font-family="Consolas, ui-monospace, monospace" font-size="11" fill="#5b6b85" text-anchor="middle">PK</text>
+        <g font-family="Consolas, ui-monospace, monospace" font-size="12" fill="#5b6b85" text-anchor="end">
+          <text x="1220" y="83">INTEGER</text>
+          <text x="1220" y="111">VARCHAR(32)</text>
+          <text x="1220" y="139">INTEGER</text>
+          <text x="1220" y="167">VARCHAR(16)</text>
+          <text x="1220" y="195">VARCHAR(64)</text>
+          <text x="1220" y="223">VARCHAR(8)</text>
+          <text x="1220" y="251">DATETIME</text>
+          <text x="1220" y="279">DATETIME</text>
+          <text x="1220" y="307">TEXT</text>
+          <text x="1220" y="335">BOOLEAN</text>
+          <text x="1220" y="363">INTEGER</text>
+        </g>
+
+        <!-- Notes -->
+        <text x="16" y="356" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">제출 하나마다 작업이 하나 생긴다 (1:1).</text>
+        <text x="16" y="380" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">result_json에 반례 찾기 결과 전체(반례·원인 진단)를 JSON으로 담는다.</text>
+        <text x="440" y="356" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">status: queued → running → done | error</text>
+        <text x="864" y="404" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">다른 표와 외래키로 이어지지 않는다.</text>
+
+        <!-- Legend -->
+        <line x1="16" y1="428" x2="1232" y2="428" stroke="rgba(28,42,68,0.12)" stroke-width="1"/>
+        <rect x="16" y="448" width="24" height="16" rx="2" fill="none" stroke="rgba(28,42,68,0.4)" stroke-width="0.8"/>
+        <text x="28" y="460" font-family="Consolas, ui-monospace, monospace" font-size="11" fill="#5b6b85" text-anchor="middle">PK</text>
+        <text x="48" y="461" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">기본키</text>
+        <rect x="128" y="448" width="24" height="16" rx="2" fill="none" stroke="rgba(36,87,197,0.6)" stroke-width="0.8"/>
+        <text x="140" y="460" font-family="Consolas, ui-monospace, monospace" font-size="11" fill="#2457c5" text-anchor="middle">FK</text>
+        <text x="160" y="461" font-family="'Malgun Gothic', sans-serif" font-size="15" fill="#56657e">외래키 (job.submission_id → submission.id)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

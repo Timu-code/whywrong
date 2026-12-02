@@ -25,6 +25,6 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: 테스트 (기본, AI 없이)
         run: python -m pytest -q
-      - name: 재현 (원자료 → 결과 표·그래프·검산·그림)
+      - name: 재현 (원자료 → 결과 표·그래프·검산)
         # 그림은 글꼴이 달라 픽셀이 다를 수 있어 "바뀐 파일"로 나올 수 있다. 단계가 실패하면 이 작업이 실패한다.
         run: python tools/reproduce.py

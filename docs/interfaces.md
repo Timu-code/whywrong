@@ -65,15 +65,15 @@ mut_0001.py,mut,BOUND,cmp_boundary,12,"< → <=",0.034
 
 ## 2. 원인 유형 코드
 
-| 코드 | 유형 | 예 |
-|---|---|---|
-| `BOUND` | 경계/off-by-one | `range(n-1)`, `<` ↔ `<=` |
-| `INIT` | 초기화 오류 | 최솟값을 0으로 초기화 |
-| `CASE` | 특수 경우 누락 | n=1, 모두 같은 값, 빈 입력, 음수 |
-| `LOGIC` | 조건·연산 오류 | 비교 방향, 잘못된 갱신식 |
-| `TLE` | 시간 복잡도 | 이중 루프, 메모이제이션 누락 |
-| `RTE` | 런타임 에러 | 인덱스 범위, 재귀 깊이, 0으로 나누기 |
-| `IO` | 입출력 형식 | 출력 형식, 공백·줄바꿈 |
+| 코드    | 유형            | 예                                   |
+| ------- | --------------- | ------------------------------------ |
+| `BOUND` | 경계/off-by-one | `range(n-1)`, `<` ↔ `<=`             |
+| `INIT`  | 초기화 오류     | 최솟값을 0으로 초기화                |
+| `CASE`  | 특수 경우 누락  | n=1, 모두 같은 값, 빈 입력, 음수     |
+| `LOGIC` | 조건·연산 오류  | 비교 방향, 잘못된 갱신식             |
+| `TLE`   | 시간 복잡도     | 이중 루프, 메모이제이션 누락         |
+| `RTE`   | 런타임 에러     | 인덱스 범위, 재귀 깊이, 0으로 나누기 |
+| `IO`    | 입출력 형식     | 출력 형식, 공백·줄바꿈               |
 
 ## 3. 코드 인터페이스
 
@@ -134,10 +134,10 @@ explain(problem_id, code_text, method, model, on_progress=None) -> dict   # 웹�
 시각, 모델, 프롬프트 버전, 프롬프트 원문, 응답 원문, 소요 시간, 파싱 성공 여부.
 
 ## 6. 웹 API
-| 메서드·주소 | 내용 |
-|---|---|
-| `GET /api/problems` | 문제 목록 |
-| `POST /api/submit` | `{problem_id, code, method, model}` → `{job_id}` |
-| `GET /api/jobs/<id>` | `{status, done, total}` 또는 `{status: "done", result: {...}}` |
-| `POST /api/study/start`, `POST /api/study/answer` | 사용자 실험 과제 시작·제출 시각 기록 |
-| `GET /study/export` | 사용자 실험 기록 csv |
+| 메서드·주소                                       | 내용                                                           |
+| ------------------------------------------------- | -------------------------------------------------------------- |
+| `GET /api/problems`                               | 문제 목록                                                      |
+| `POST /api/submit`                                | `{problem_id, code, method, model}` → `{job_id}`               |
+| `GET /api/jobs/<id>`                              | `{status, done, total}` 또는 `{status: "done", result: {...}}` |
+| `POST /api/study/start`, `POST /api/study/answer` | 사용자 실험 과제 시작·제출 시각 기록                           |
+| `GET /study/export`                               | 사용자 실험 기록 csv                                           |
