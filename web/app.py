@@ -357,4 +357,13 @@ def _assignment(subject: str) -> list[dict]:
 
 
 if __name__ == "__main__":
+    import logging
+
+    from flask import cli
+    # 내 PC에서만 여는 서버라 Flask·Werkzeug의 시작 안내("development server" 경고)와 요청 기록은 숨긴다. 오류는 그대로 보인다.
+    cli.show_server_banner = lambda *args, **kwargs: None
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    print("\nWhyWrong 웹을 시작합니다: http://127.0.0.1:5000\n\n"
+          "  - AI 방법은 Ollama가 켜져 있어야 합니다. 무작위·경계값 방법은 없어도 됩니다.\n"
+          "  - 끝내려면 이 창을 닫으세요.\n", flush=True)
     create_app().run(host="127.0.0.1", port=5000, debug=False, threaded=True)
