@@ -13,7 +13,9 @@ int main(){int n,k;scanf("%d %d",&n,&k);for(int i=0;i<n;i++)scanf("%d",&a[i]);
 long long s=0,best=0;for(int i=0;i<k;i++)s+=a[i];if(s>best)best=s;
 for(int i=k;i<n;i++){s+=a[i]-a[i-k];if(s>best)best=s;}printf("%lld\n",best);return 0;}
 """,
-    "cpp": r"""#include <bits/stdc++.h>
+    "cpp": r"""#include <iostream>
+#include <vector>
+#include <algorithm>
 using namespace std;
 int main(){int n,k;cin>>n>>k;vector<long long>a(n);for(auto&x:a)cin>>x;
 long long s=0,best=0;for(int i=0;i<k;i++)s+=a[i];best=max(best,s);

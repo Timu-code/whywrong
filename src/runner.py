@@ -102,9 +102,9 @@ def prepare(code_path: str) -> list[str]:
             cmd = ["java", "-Xss256m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", out, "Main"]
         else:
             exe = os.path.join(out, "main.exe")
-            # -static: Windows에서 MinGW DLL을 PATH에 두지 않아도 실행되게 한다
+            # -static: Windows에서 MinGW DLL을 PATH에 두지 않아도 실행되게 한다 (macOS는 정적 링크를 지원하지 않아 Windows만)
             build = (["gcc", "-std=c11"] if lang == "c" else ["g++", "-std=c++17"]) + \
-                ["-O2", "-static", "-o", exe, code_path] + (["-lm"] if lang == "c" else [])
+                ["-O2", *(["-static"] if os.name == "nt" else []), "-o", exe, code_path] + (["-lm"] if lang == "c" else [])
             cmd = [exe]
         try:
             p = subprocess.run(build, capture_output=True, timeout=_COMPILE_TIMEOUT, cwd=out)
