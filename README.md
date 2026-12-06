@@ -86,6 +86,7 @@ python -m src.pipeline --problem P01 --code problems/P01_boj2559_window/bugs/rep
 - 반례는 여전히 틀리는 가장 작은 입력으로 줄여서 보여 준다.
 - 시간 초과(TLE)·실행 오류(RE)·출력 형식은 실행 결과로 원인을 확정하고, 나머지는 AI가 원인과 의심 줄을 추정한다.
 - **웹**은 같은 기능에 더해 반례로 실행 따라가기(Python, 줄마다 바뀐 변수), 제출 기록, 예비 사용 평가 모드(`/study/<참가자>/1`)가 있다.
+- **제출 언어:** 그 PC에 설치된 컴파일러·런타임만 선택지에 나온다(C·C++은 gcc·g++, Java는 JDK, JavaScript·TypeScript는 Node.js). macOS 기본 컴파일러(clang)에는 `bits/stdc++.h`가 없어 표준 헤더(`<iostream>` 등)를 써야 한다.
 
 <details>
 <summary><b>옵션 전체 보기</b></summary>
