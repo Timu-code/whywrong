@@ -55,8 +55,9 @@ def _loop() -> None:
                     db.session.commit()
 
             try:
+                # 모델을 'AI 쓰지 않음'으로 고르면 model이 None: 원인 진단에도 AI를 쓰지 않는다
                 rec = explain(sub.problem_id, sub.code, method=sub.method, model=sub.model, on_progress=progress,
-                              lang=sub.lang or "python")
+                              lang=sub.lang or "python", ai_diag=sub.model is not None)
                 job.result_json = json.dumps(rec, ensure_ascii=False, default=str)
                 job.status = "done"
             except (LLMUnavailable, CompileError) as e:   # 안내 문구가 이미 들어 있어 예외 이름은 뺀다

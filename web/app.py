@@ -38,7 +38,7 @@ from markupsafe import Markup, escape  # noqa: E402
 
 from src.llm import DEFAULT_MODEL, installed_models  # noqa: E402
 from src.llm import is_available as llm_available  # noqa: E402
-from src.pipeline import TYPE_KO  # noqa: E402
+from src.pipeline import LLM_METHODS, TYPE_KO  # noqa: E402
 from src.problem import list_problems, load_problem  # noqa: E402
 from src.runner import LANGS, available_langs  # noqa: E402
 
@@ -60,6 +60,7 @@ MODEL_INFO = {
     "qwen2.5-coder:7b": ("느림", "입력 규칙을 가장 잘 지키지만 3B보다 느리고 메모리를 약 6GB 사용합니다."),
 }
 OTHER_MODEL_NOTE = "모델에 따라 형식에 맞지 않는 답이 많아 입력이 버려지거나, 원인 설명이 영어로 나올 수 있습니다."
+NO_AI = "none"       # 모델 선택의 'AI 쓰지 않음': AI 없이 반례와 실행으로 확정되는 원인만 (AI가 입력을 만드는 방법에는 못 고름)
 MAX_CODE = 100_000   # 글자 수. 반례 찾기 대상은 알고리즘 풀이 한 파일이라 이보다 클 일이 없다.
 STUDY_METHOD, STUDY_MODEL = "hybrid", "qwen2.5-coder:3b"   # 사용자 실험 설정 (1.5B는 원인 설명을 영어로 쓰는 경우가 있어 3B)
 
@@ -150,7 +151,7 @@ def create_app(db_url: str | None = None) -> Flask:
     def _globals():
         return {"TYPE_KO": TYPE_KO, "METHODS": METHODS, "METHOD_KO": METHOD_KO, "model_choices": model_choices,
                 "model_label": model_label, "model_note": model_note, "MODELS": MODELS,
-                "DEFAULT_MODEL": DEFAULT_MODEL,
+                "DEFAULT_MODEL": DEFAULT_MODEL, "NO_AI": NO_AI, "AI_METHODS": sorted(LLM_METHODS),
                 "LANGS": LANGS, "AVAILABLE_LANGS": langs}
 
     # ------------------------------------------------------------------ 화면
@@ -170,7 +171,7 @@ def create_app(db_url: str | None = None) -> Flask:
         job = db.session.get(Job, again) if again else None
         if job and job.submission.problem_id == p.id:
             s = job.submission
-            prev = {"code": s.code, "lang": s.lang, "method": s.method, "model": s.model}
+            prev = {"code": s.code, "lang": s.lang, "method": s.method, "model": s.model or NO_AI}
         return render_template("submit.html", p=p, ollama_ok=llm_available(), **prev)
 
     @app.get("/jobs/<int:job_id>")
@@ -246,7 +247,7 @@ def create_app(db_url: str | None = None) -> Flask:
             return jsonify({"error": "요청 형식이 올바르지 않습니다."}), 400
         pid, code = d.get("problem_id", ""), d.get("code", "")
         method = d.get("method", "hybrid")
-        model = d.get("model") or None          # AI를 안 쓰는 방법도 원인 진단에는 이 모델을 쓴다
+        model = d.get("model") or DEFAULT_MODEL   # AI를 안 쓰는 방법도 원인 진단에는 이 모델을 쓴다 ('AI 쓰지 않음'은 아래)
         lang = d.get("lang") or "python"
         if not all(isinstance(v, str) for v in (pid, code, method, lang)) or not isinstance(model, (str, type(None))):
             return jsonify({"error": "요청 형식이 올바르지 않습니다 (값은 문자열이어야 합니다)."}), 400
@@ -257,14 +258,16 @@ def create_app(db_url: str | None = None) -> Flask:
         err = ("코드가 비어 있습니다." if not code.strip()
                else f"코드가 너무 깁니다 ({len(code):,}자, 최대 {MAX_CODE:,}자)." if len(code) > MAX_CODE
                else f"지원하지 않는 방법: {method}" if method not in METHODS
-               else f"이 PC에 없는 모델: {model}" if model and model not in model_choices()
+               else f"'{METHOD_KO[method].replace(' (추천)', '')}' 방법은 AI가 입력을 만들어서 AI 모델을 골라야 합니다."
+               if model == NO_AI and method in LLM_METHODS
+               else f"이 PC에 없는 모델: {model}" if model != NO_AI and model not in model_choices()
                else f"이 PC에서 쓸 수 없는 언어: {lang}" if lang not in langs else "")
         if err:
             if request.is_json:
                 return jsonify({"error": err}), 400
             return render_template("submit.html", p=p, ollama_ok=llm_available(), error=err, code=code,
                                    method=method, model=model, lang=lang), 400
-        sub = Submission(problem_id=pid, code=code, method=method, model=model, lang=lang,
+        sub = Submission(problem_id=pid, code=code, method=method, model=None if model == NO_AI else model, lang=lang,
                          source=d.get("source", "web"), subject=d.get("subject"))
         db.session.add(sub)
         db.session.flush()
@@ -286,8 +289,11 @@ def create_app(db_url: str | None = None) -> Flask:
             return jsonify({"status": "done", "result": res})
         if job.status == "error":
             return jsonify({"status": "error", "message": job.error})
+        sub = job.submission
         return jsonify({"status": job.status, "done": job.done, "total": job.total,
-                        "stage": jobs.stage.get(job_id, "search")})
+                        "stage": jobs.stage.get(job_id, "search"),
+                        "ai_input": sub.method in LLM_METHODS,      # 진행 문구: AI가 입력을 만드는지
+                        "ai_diag": sub.model is not None})          # 원인 진단에 AI를 쓰는지
 
     def _json_body() -> dict:
         """사용자 실험 API의 요청 본문. JSON 객체가 아니면 400 (500으로 터지지 않게)."""
@@ -364,6 +370,6 @@ if __name__ == "__main__":
     cli.show_server_banner = lambda *args, **kwargs: None
     logging.getLogger("werkzeug").setLevel(logging.ERROR)
     print("\nWhyWrong 웹을 시작합니다: http://127.0.0.1:5000\n\n"
-          "  - AI 방법은 Ollama가 켜져 있어야 합니다. 무작위·경계값 방법은 없어도 됩니다.\n"
+          "  - AI 방법은 Ollama가 켜져 있어야 합니다. 없으면 무작위·경계값 방법에서 AI 모델을 'AI 쓰지 않음'으로 고르세요.\n"
           "  - 끝내려면 이 창을 닫으세요.\n", flush=True)
     create_app().run(host="127.0.0.1", port=5000, debug=False, threaded=True)

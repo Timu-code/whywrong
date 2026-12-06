@@ -141,15 +141,8 @@ function showResult(r) {
     }
     showTrace(r);
     diag.innerHTML = "";
-    diag.hidden = !(r.diag_type || r.explanation || r.diag_error);
-    if (r.diag_error) {
-      const h = document.createElement("h3");
-      h.textContent = "원인 진단은 하지 못했습니다";
-      const p = document.createElement("p");
-      p.className = "hint";
-      p.textContent = r.diag_error;
-      diag.append(h, p);
-    } else if (!diag.hidden) {
+    diag.hidden = !(r.diag_type || r.explanation || r.diag_error || r.ai_diag === false);
+    if (!diag.hidden) {
       // 실행 결과 규칙으로 확정된 유형(시간 초과·실행 오류·출력 형식)과 AI 추정을 나눠 보여 준다.
       const h = document.createElement("h3");
       h.textContent = "원인";
@@ -181,6 +174,12 @@ function showResult(r) {
         }
         ai.addEventListener("toggle", () => markLine(ai.open ? r.diag_line : null));
         diag.append(ai);
+      } else if (r.diag_error || r.ai_diag === false) {
+        const p = document.createElement("p");
+        p.className = "hint";
+        p.textContent = glueText(r.diag_error ? `AI 원인 설명은 하지 못했습니다. ${r.diag_error}`
+          : "AI를 쓰지 않아 AI 원인 설명은 없습니다. 반례 입력과 출력, 실행 따라가기로 원인을 찾아 보세요.");
+        diag.append(p);
       }
     }
   }
@@ -222,10 +221,12 @@ function pollJob(jobId, onDone) {
     } else {
       bar.style.width = (j.stage && j.stage !== "search" ? 100 : (j.total ? Math.round(100 * j.done / j.total) : 0)) + "%";
       const STAGE = {minimize: "반례를 찾았습니다. 더 작은 입력으로 줄이는 중",
-                     diagnose: "반례를 찾았습니다. AI가 원인을 진단하는 중 (1분 정도 걸릴 수 있음)"};
+                     diagnose: j.ai_diag === false ? "반례를 찾았습니다. 원인을 정리하는 중"
+                       : "반례를 찾았습니다. AI가 원인을 진단하는 중 (1분 정도 걸릴 수 있음)"};
       const sec = ` · ${Math.round((Date.now() - t0) / 1000)}초`;
       setText("ptext", (j.status === "queued" ? "앞선 작업을 기다리는 중"
-        : STAGE[j.stage] || (j.done ? `입력 ${j.done} / ${j.total}개 확인 중` : "AI가 입력을 만드는 중")) + sec);
+        : STAGE[j.stage] || (j.done ? `입력 ${j.done} / ${j.total}개 확인 중`
+          : j.ai_input === false ? "입력을 만드는 중" : "AI가 입력을 만드는 중")) + sec);
     }
   }, 1000);
 }

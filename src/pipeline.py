@@ -41,7 +41,7 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
                         time_budget: float = 60.0, on_progress=None, max_rounds: int = 3,
                         prompt: str = DEFAULT_PROMPT, do_minimize: bool = False,
                         do_diagnose: bool = False, diag_model: str | None = None,
-                        diag_soft: bool = False, diag_prompt: str | None = None) -> dict:
+                        diag_soft: bool = False, diag_prompt: str | None = None, diag_llm: bool = True) -> dict:
     """오답 코드 bug에 대해 반례를 찾는다. 결과는 docs/interfaces.md의 결과 jsonl 한 줄과 같은 키."""
     if isinstance(problem, str):
         problem = load_problem(problem)
@@ -108,7 +108,7 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
         rec["cex_size_min"] = rec["cex_size_raw"]
 
     if rec["found"] and do_diagnose:
-        from .diagnose import PROMPT_VERSION, TRACE_PROMPTS, diagnose
+        from .diagnose import PROMPT_VERSION, TRACE_PROMPTS, diagnose, rule_type
         if on_progress:
             on_progress(execs + invalid, budget, "diagnose")
         trace = ""
@@ -120,20 +120,23 @@ def find_counterexample(problem: Problem | str, bug: str, method: str = "random"
         try:
             d = diagnose(problem, code, rec["cex_input"], rec["expected"], rec["actual"], rec["fail_status"],
                          model=diag_model or model or _llm.DEFAULT_MODEL, lang=LANGS[lang]["name"],
-                         trace=trace, **({"prompt_version": diag_prompt} if diag_prompt else {}))
+                         trace=trace, use_llm=diag_llm, **({"prompt_version": diag_prompt} if diag_prompt else {}))
         except _llm.LLMUnavailable as e:
             if not diag_soft:
                 raise
-            rec["diag_error"] = str(e)         # 웹: 찾은 반례는 버리지 않고 진단만 빠졌다고 알린다
-            return rec
+            # 웹: 찾은 반례는 버리지 않고, 실행 결과로 확정되는 원인(시간 초과·실행 오류·출력 형식)도 남긴 채 AI 설명만 빠졌다고 알린다
+            rec["diag_error"] = str(e)
+            rt = rule_type(rec["fail_status"], rec["expected"], rec["actual"])
+            d = {"type": rt, "rule_type": rt, "line": None, "explanation": "", "fix_hint": "", "llm_time": 0.0}
         rec.update(diag_type=d["type"], diag_rule=d["rule_type"], diag_line=d["line"],
                    explanation=d["explanation"], fix_hint=d["fix_hint"], diag_llm_time=d["llm_time"])
     return rec
 
 
 def explain(problem_id: str, code_text: str, method: str = "hybrid", model: str | None = None,
-            on_progress=None, budget: int = 200, lang: str = "python") -> dict:
-    """웹·데모용: 코드 문자열을 받아 반례 찾기 → 최소화 → 원인 진단까지 한 번에. lang은 runner.LANGS 키."""
+            on_progress=None, budget: int = 200, lang: str = "python", ai_diag: bool = True) -> dict:
+    """웹·데모용: 코드 문자열을 받아 반례 찾기 → 최소화 → 원인 진단까지 한 번에. lang은 runner.LANGS 키.
+    ai_diag=False면 원인 진단에 AI를 쓰지 않는다(실행 결과로 확정되는 원인만). AI가 입력을 만드는 방법에는 쓰지 않는다."""
     problem = load_problem(problem_id)
     fd, path = tempfile.mkstemp(suffix=LANGS[lang]["ext"], prefix="submit_")
     try:
@@ -141,7 +144,7 @@ def explain(problem_id: str, code_text: str, method: str = "hybrid", model: str 
             f.write(code_text)
         rec = find_counterexample(problem, path, method=method, budget=budget, model=model,
                                   on_progress=on_progress, do_minimize=True, do_diagnose=True,
-                                  diag_model=model, diag_soft=True)
+                                  diag_model=model, diag_soft=True, diag_llm=ai_diag)
         if rec["found"] and lang == "python" and "trace" not in rec:   # 진단이 이미 기록을 만들었으면 그대로 쓴다
             # 반례로 실행 따라가기: 줄마다 바뀐 변수 (사용자가 반례를 직접 해석하도록, 실패해도 결과는 그대로)
             from .stepper import trace_values
@@ -151,7 +154,7 @@ def explain(problem_id: str, code_text: str, method: str = "hybrid", model: str 
             os.remove(path)
         except OSError:
             pass
-    rec["bug"], rec["lang"] = "submitted", lang
+    rec["bug"], rec["lang"], rec["ai_diag"] = "submitted", lang, ai_diag
     return rec
 
 

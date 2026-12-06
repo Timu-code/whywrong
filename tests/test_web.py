@@ -147,9 +147,9 @@ def test_model_choices_follow_installed_models(client, monkeypatch):
     monkeypatch.setattr(wa, "installed_models", lambda: ["llama3.2:3b", "qwen2.5-coder:3b"])
     page = client.get("/submit/P01").get_data(as_text=True)
     opts = re.findall(r'<option value="([^"]+)"[^>]*?( selected)?>([^<]*)', page.split('name="model"')[1].split("</select>")[0])
-    assert [o[0] for o in opts] == ["qwen2.5-coder:1.5b", "qwen2.5-coder:3b", "qwen2.5-coder:7b", "llama3.2:3b"]
+    assert [o[0] for o in opts] == ["none", "qwen2.5-coder:1.5b", "qwen2.5-coder:3b", "qwen2.5-coder:7b", "llama3.2:3b"]
     assert [o[0] for o in opts if o[1]] == ["qwen2.5-coder:3b"]                     # 기본 선택은 3B 하나
-    assert opts[1][2] == "qwen2.5-coder:3b (추천)" and opts[3][2] == "llama3.2:3b"   # 이름은 그대로, 실험 모델만 꼬리표
+    assert opts[0][2] == "AI 쓰지 않음" and opts[2][2] == "qwen2.5-coder:3b (추천)" and opts[4][2] == "llama3.2:3b"
     assert "설치된 다른 모델" in page and "입력이 버려지거나" in page and "영어로" in page
     bad = client.post("/api/submit", json={"problem_id": "P01", "code": "print(1)", "method": "random", "model": "gpt-4o"})
     assert bad.status_code == 400 and "없는 모델" in bad.get_json()["error"]
@@ -206,3 +206,39 @@ def test_glue_keeps_last_three_words_together_outside_tags():
     assert str(glue("합 중 최댓값을 구한다.")) == "합 중&nbsp;최댓값을&nbsp;구한다."
     assert str(glue('<a href="x y">링크</a> 짧은 문장')) == '<a href="x y">링크</a>&nbsp;짧은&nbsp;문장'
     assert str(glue("한낱말")) == "한낱말"
+
+
+def test_no_ai_option(client, monkeypatch):
+    # 'AI 쓰지 않음': 무작위·경계값에서만 고를 수 있고, 고르면 원인 진단에도 AI를 부르지 않는다
+    import src.diagnose as dg
+    calls = []
+    real = dg.diagnose
+    monkeypatch.setattr(dg, "diagnose", lambda *a, **k: calls.append(k.get("use_llm")) or real(*a, **k))
+    page = client.get("/submit/P01").get_data(as_text=True)
+    assert 'value="none"' in page and "AI 쓰지 않음" in page
+    code = open("problems/P01_boj2559_window/bugs/repro_01.py", encoding="utf-8").read()
+    bad = client.post("/api/submit", json={"problem_id": "P01", "code": code, "method": "hybrid", "model": "none"})
+    assert bad.status_code == 400 and "AI 모델을 골라야" in bad.get_json()["error"]
+    r = client.post("/api/submit", json={"problem_id": "P01", "code": code, "method": "edge", "model": "none"})
+    jid = r.get_json()["job_id"]
+    running = client.get(f"/api/jobs/{jid}").get_json()
+    assert running.get("ai_input", False) is False or running["status"] == "done"
+    j = _wait_job(client, jid)
+    assert j["status"] == "done" and j["result"]["found"] and j["result"]["ai_diag"] is False
+    assert calls == [False]                                   # 진단은 규칙만 (AI 호출 없음)
+    assert "AI 사용 안 함" in client.get(f"/jobs/{jid}").get_data(as_text=True)
+    assert "사용 안 함" in client.get("/history").get_data(as_text=True)
+    assert 'value="none" data-note' in client.get(f"/submit/P01?again={jid}").get_data(as_text=True)
+
+
+def test_rule_cause_kept_when_llm_down(monkeypatch):
+    # Ollama가 꺼져도 실행 결과로 확정되는 원인(여기서는 출력 형식, IO)은 남는다
+    import src.llm as llm
+    from src.pipeline import explain
+
+    def down(*a, **k):
+        raise llm.LLMUnavailable("Ollama 꺼짐")
+    monkeypatch.setattr(llm, "generate_json", down)
+    code = open("problems/P02_boj11659_prefix/bugs/repro_03.py", encoding="utf-8").read()
+    rec = explain("P02", code, method="edge", model="qwen2.5-coder:3b")
+    assert rec["found"] and rec["diag_error"] == "Ollama 꺼짐" and rec["diag_rule"] == "IO"
