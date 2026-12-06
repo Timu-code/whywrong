@@ -108,7 +108,9 @@ localize(problem, bug_path, extra_inputs=()) -> {"ranking": [(줄, 점수), ...]
 # src/pipeline.py
 find_counterexample(problem, bug_path, method, budget=200, seed=0, model=None,
                     time_budget=60.0, on_progress=None) -> dict   # 아래 결과 한 줄과 같은 키
-explain(problem_id, code_text, method, model, on_progress=None) -> dict   # 웹용: 반례 찾기 → 최소화 → 원인 진단
+explain(problem_id, code_text, method, model, on_progress=None, budget=200, lang="python", ai_diag=True) -> dict
+    # 웹용: 반례 찾기 → 최소화 → 원인 진단. ai_diag=False면 진단에 AI를 쓰지 않음(웹의 'AI 쓰지 않음').
+    # 결과에 ai_diag가 붙는다. AI가 꺼져 있으면 diag_error가 붙고, 실행으로 확정되는 원인(diag_rule)은 그대로 남는다
 ```
 
 ## 4. 결과 jsonl (한 줄 = 버그 1개 × 방법 1개 × 모델 1개 × 시드 1개, `eval/run_eval.py`가 씀)

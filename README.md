@@ -16,7 +16,7 @@ AI(로컬 LLM)는 입력 후보와 원인 설명만 낸다.
 반례인지는 정답 코드와 실제로 실행해 비교해서 정한다. 그래서 **AI가 틀려도 반례는 틀리지 않는다.**
 
 - **직접 써 보기:** 내 PC에서 웹을 띄워 코드를 붙여 넣거나, 명령줄(`python -m src.pipeline`)로 돌린다.
-- **인터넷 없이:** AI는 [Ollama](https://ollama.com)로 내 PC에서 돌린다. 설치한 모델은 무엇이든 고를 수 있다(실험은 qwen2.5-coder). Ollama가 없어도 무작위·경계값 방법은 동작한다.
+- **인터넷 없이:** AI는 [Ollama](https://ollama.com)로 내 PC에서 돌린다. 설치한 모델은 무엇이든 고를 수 있다(실험은 qwen2.5-coder). Ollama가 없어도 무작위·경계값 방법에서 AI 모델을 `AI 쓰지 않음`으로 고르면 동작한다.
 - **재현 가능:** `python tools/reproduce.py` 한 줄로 원자료에서 결과 표·그래프를 다시 만든다.
 - **범위:** 백준 문제 10개, 틀린 코드 132개. 웹 제출은 Python·C·C++·Java·JavaScript·TypeScript
 
@@ -31,7 +31,7 @@ AI(로컬 LLM)는 입력 후보와 원인 설명만 낸다.
 | macOS·Linux | 터미널에서 `./run.sh` (Ubuntu·Debian은 먼저 `sudo apt install python3-venv`) |
 
 1. 문제를 고르고 틀린 코드를 붙여 넣는다.
-2. 찾는 방법을 고른다. **AI 없이 바로:** 무작위·경계값. **AI까지:** Ollama를 설치하고 `ollama pull qwen2.5-coder:3b`(약 2GB)를 받으면 AI 방법과 원인 설명이 켜진다.
+2. 찾는 방법을 고른다. **AI 없이 바로:** 무작위·경계값을 고르고 AI 모델은 `AI 쓰지 않음`(반례와, 실행으로 확정되는 원인만). **AI까지:** Ollama를 설치하고 `ollama pull qwen2.5-coder:3b`(약 2GB)를 받으면 AI 방법과 원인 설명이 켜진다.
 3. 반례(입력, 기대 출력, 실제 출력)와 원인을 본다.
 
 > **주의:** 제출한 코드는 내 PC에서 그대로 실행된다. 서버는 내 PC(`127.0.0.1`)에서만 열리며, 다른 사람이 접속할 수 있게 공개하지 않는다.
@@ -85,6 +85,7 @@ python -m src.pipeline --problem P01 --code problems/P01_boj2559_window/bugs/rep
 
 - 반례는 여전히 틀리는 가장 작은 입력으로 줄여서 보여 준다.
 - 시간 초과(TLE)·실행 오류(RE)·출력 형식은 실행 결과로 원인을 확정하고, 나머지는 AI가 원인과 의심 줄을 추정한다.
+- **AI가 하는 일은 두 가지다:** 입력 만들기(이름에 'AI'가 든 방법)와 원인 설명. 무작위·경계값은 입력을 AI 없이 만들고 원인 설명에만 AI를 쓴다.
 - **웹**은 같은 기능에 더해 반례로 실행 따라가기(Python, 줄마다 바뀐 변수), 제출 기록, 예비 사용 평가 모드(`/study/<참가자>/1`)가 있다.
 - **제출 언어:** 그 PC에 설치된 컴파일러·런타임만 선택지에 나온다(C·C++은 gcc·g++, Java는 JDK, JavaScript·TypeScript는 Node.js). macOS 기본 컴파일러(clang)에는 `bits/stdc++.h`가 없어 표준 헤더(`<iostream>` 등)를 써야 한다.
 
@@ -196,7 +197,7 @@ python eval/diag_eval.py --model qwen2.5-coder:3b
 
 # 점검
 python tools/self_check.py                # 시스템 정확성 검증
-python -m pytest -q -m "slow or not slow" # 모든 문제·버그를 실제로 돌리는 느린 테스트 포함 (124개)
+python -m pytest -q -m "slow or not slow" # 모든 문제·버그를 실제로 돌리는 느린 테스트 포함 (126개)
 ```
 
 커밋마다 GitHub Actions가 Windows·Linux·macOS에서 테스트를 돌린다(AI 없이). Windows에서는 재현 스크립트도, Linux·macOS에서는 `run.sh`로 웹 실행까지 확인한다.
