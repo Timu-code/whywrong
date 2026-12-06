@@ -2,7 +2,7 @@
 
 # WhyWrong
 
-[![tests](https://github.com/Timu-code/whywrong/actions/workflows/tests.yml/badge.svg)](https://github.com/Timu-code/whywrong/actions/workflows/tests.yml)
+[![CI](https://github.com/Timu-code/whywrong/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/whywrong/actions/workflows/ci.yml)
 
 **알고리즘 과제의 틀린 코드에서, 실행으로 검증된 가장 작은 반례와 틀린 이유를 찾아 주는 도구 (반례 탐정)**
 
@@ -25,16 +25,16 @@ AI(로컬 LLM)는 입력 후보와 원인 설명만 낸다.
 [Python 3.12](https://www.python.org)를 설치하고 저장소를 받은 뒤, 실행 파일 하나만 실행한다.
 처음 한 번은 라이브러리를 설치하고(1~2분), 그다음부터는 바로 웹이 뜨고 브라우저가 `http://127.0.0.1:5000`을 연다.
 
-| 운영체제    | 실행                  |
-| ----------- | --------------------- |
-| Windows     | `run.bat` 더블클릭    |
-| macOS·Linux | 터미널에서 `./run.sh` |
+| 운영체제    | 실행                                                                         |
+| ----------- | ---------------------------------------------------------------------------- |
+| Windows     | `run.bat` 더블클릭                                                           |
+| macOS·Linux | 터미널에서 `./run.sh` (Ubuntu·Debian은 먼저 `sudo apt install python3-venv`) |
 
 1. 문제를 고르고 틀린 코드를 붙여 넣는다.
 2. 찾는 방법을 고른다. **AI 없이 바로:** 무작위·경계값. **AI까지:** Ollama를 설치하고 `ollama pull qwen2.5-coder:3b`(약 2GB)를 받으면 AI 방법과 원인 설명이 켜진다.
 3. 반례(입력, 기대 출력, 실제 출력)와 원인을 본다.
 
-> **주의:** 제출한 코드는 내 PC에서 그대로 실행된다(시간 제한만 있고 격리는 없음). 서버는 내 PC(`127.0.0.1`)에서만 열리며, 다른 사람이 접속할 수 있게 공개하지 않는다.
+> **주의:** 제출한 코드는 내 PC에서 그대로 실행된다. 서버는 내 PC(`127.0.0.1`)에서만 열리며, 다른 사람이 접속할 수 있게 공개하지 않는다.
 
 ## 직접 설치하기
 
@@ -198,7 +198,7 @@ python tools/self_check.py                # 시스템 정확성 검증
 python -m pytest -q -m "slow or not slow" # 모든 문제·버그를 실제로 돌리는 느린 테스트 포함 (124개)
 ```
 
-커밋마다 GitHub Actions가 테스트와 재현 스크립트를 돌린다(AI 없이).
+커밋마다 GitHub Actions가 Windows·Linux·macOS에서 테스트를 돌린다(AI 없이). Windows에서는 재현 스크립트도, Linux·macOS에서는 `run.sh`로 웹 실행까지 확인한다.
 
 ## 폴더 구성
 
