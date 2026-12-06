@@ -3,7 +3,7 @@
 {% block content %}
 <h1>제출 기록</h1>
 {% if rows %}
-<table>
+<div class="table-wrap"><table>
   <tr><th>번호</th><th>시각</th><th>문제</th><th>방법</th><th>언어</th><th>AI 모델</th><th>결과</th><th>원인</th></tr>
   {% for r in rows %}
   <tr>
@@ -19,7 +19,7 @@
     <td>{% if r.type %}{{ TYPE_KO.get(r.type, r.type) }}{% elif r.diag_failed %}<span class="muted">진단 못 함</span>{% elif r.found %}—{% endif %}</td>
   </tr>
   {% endfor %}
-</table>
+</table></div>
 {% else %}
 <p class="lead">아직 제출한 코드가 없습니다. <a href="{{ url_for('index') }}">문제를 골라</a> 틀린 코드를 넣어 보세요.</p>
 {% endif %}

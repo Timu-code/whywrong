@@ -1,7 +1,7 @@
 {# 결과 영역. job.js가 /api/jobs 결과로 채운다. id는 job.js·study.js가 쓰므로 바꾸지 않는다. #}
 <div id="progress" class="progress" role="status" aria-live="polite">
   <div class="track"><div id="bar"></div></div>
-  <span id="ptext">대기 중</span>
+  <span id="ptext">대기 중</span><span id="psec" aria-hidden="true"></span>
 </div>
 <div id="result" hidden>
   <h2 id="r-title"></h2>

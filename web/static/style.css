@@ -47,7 +47,7 @@ body {
 /* 마지막 줄에 낱말 하나만 남지 않게 문단을 고르게 끊고, 제목은 줄 길이를 맞춘다 (지원하지 않는 브라우저는 무시) */
 p, li, td, .hint, .lead, .summary, .diag, .cex-summary { text-wrap: pretty; }
 /* 두세 줄짜리 짧은 문장(반례 요약, 안내)은 줄 길이를 고르게 맞춘다 ("…로 / 멈춥니다."처럼 끝만 남지 않게) */
-.cex-summary, .hint, .error { text-wrap: balance; }
+.cex-summary, .error { text-wrap: balance; }
 h1, h2, h3 { text-wrap: balance; }
 
 
@@ -138,7 +138,11 @@ select { padding: 8px 10px; }
 .controls button { flex: none; }
 .hint { color: var(--ink-soft); font-size: 14px; margin: 8px 0 0; }
 .hints { margin-top: 12px; }
-.hints .hint { margin: 2px 0 0; }
+.hints .hint { margin: 6px 0 0; }   /* 방법·언어·모델 안내 사이는 조금 띄우고, 한 안내 안의 문장은 붙인다 */
+.hints .hint:first-child { margin-top: 0; }
+.hint .line { display: block; }   /* 안내는 문장마다 한 줄 */
+.hints + .hints { margin-top: 10px; }
+.table-wrap { overflow-x: auto; }   /* 좁은 화면에서 표만 옆으로 밀고 페이지는 넘치지 않게 */
 .error-sub { font-weight: 400; }
 
 button {

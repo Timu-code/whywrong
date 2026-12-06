@@ -199,12 +199,26 @@ function pollJob(jobId, onDone) {
   document.getElementById("result").hidden = true;
   document.getElementById("error").hidden = true;
   const t0 = Date.now();
+  let fails = 0;
+  const lost = (msg) => {
+    clearInterval(timer);
+    document.getElementById("progress").hidden = true;
+    const e = document.getElementById("error");
+    e.hidden = false;
+    e.textContent = msg;
+    if (onDone) onDone(null);
+  };
   const timer = setInterval(async () => {
     let j;
     try {
-      j = await (await fetch(`/api/jobs/${jobId}`)).json();
+      const res = await fetch(`/api/jobs/${jobId}`);
+      if (res.status === 404) return lost("이 작업을 찾을 수 없습니다. 다시 제출해 주세요.");
+      j = await res.json();
+      fails = 0;
     } catch (e) {
-      return;  // 서버가 잠깐 응답하지 않으면 다음 조회에서 다시 시도
+      // 서버가 잠깐 응답하지 않으면 다시 시도하고, 5초 넘게 안 되면 알린다
+      if (++fails >= 5) lost("서버에 연결할 수 없습니다. WhyWrong 실행 창이 켜져 있는지 확인한 뒤 이 페이지를 새로 고치세요.");
+      return;
     }
     if (j.status === "done") {
       clearInterval(timer);
@@ -223,10 +237,12 @@ function pollJob(jobId, onDone) {
       const STAGE = {minimize: "반례를 찾았습니다. 더 작은 입력으로 줄이는 중",
                      diagnose: j.ai_diag === false ? "반례를 찾았습니다. 원인을 정리하는 중"
                        : "반례를 찾았습니다. AI가 원인을 진단하는 중 (1분 정도 걸릴 수 있음)"};
-      const sec = ` · ${Math.round((Date.now() - t0) / 1000)}초`;
-      setText("ptext", (j.status === "queued" ? "앞선 작업을 기다리는 중"
+      // 문구는 바뀔 때만 갱신해 읽기 프로그램이 매초 다시 읽지 않게 하고, 초는 읽지 않는 칸에
+      const text = j.status === "queued" ? "앞선 작업을 기다리는 중"
         : STAGE[j.stage] || (j.done ? `입력 ${j.done} / ${j.total}개 확인 중`
-          : j.ai_input === false ? "입력을 만드는 중" : "AI가 입력을 만드는 중")) + sec);
+          : j.ai_input === false ? "입력을 만드는 중" : "AI가 입력을 만드는 중");
+      if (document.getElementById("ptext").textContent !== glueText(text)) setText("ptext", text);
+      document.getElementById("psec").textContent = ` · ${Math.round((Date.now() - t0) / 1000)}초`;
     }
   }, 1000);
 }
