@@ -10,7 +10,13 @@ if [ ! -x .venv/bin/python ]; then
     exit 1
   fi
   echo "가상환경을 만듭니다..."
-  "$PY" -m venv .venv
+  if ! "$PY" -m venv .venv; then
+    rm -rf .venv   # 반쯤 만들어진 폴더가 남으면 다음 실행이 설치 단계에서 엉뚱하게 실패한다
+    echo
+    echo "가상환경을 만들지 못했습니다. Ubuntu·Debian이면 먼저 설치한 뒤 다시 실행하세요:"
+    echo "  sudo apt install python3-venv"
+    exit 1
+  fi
 fi
 
 # 설치가 끝났다는 표시. requirements.txt가 바뀌면 이 파일을 지우고 다시 실행한다.
