@@ -12,10 +12,18 @@ function startStudy(cfg) {
   if (tool) {
     tool.addEventListener("click", async () => {
       tool.disabled = true;
-      await post("/api/study/tool", ids);
-      const j = await post("/api/submit", {problem_id: cfg.problem_id, code: document.getElementById("code").textContent,
-                                           method: cfg.method, model: cfg.model, source: "study", subject: cfg.subject});
-      pollJob(j.job_id, () => { tool.disabled = false; });
+      try {
+        await post("/api/study/tool", ids);
+        const j = await post("/api/submit", {problem_id: cfg.problem_id, code: document.getElementById("code").textContent,
+                                             method: cfg.method, model: cfg.model, source: "study", subject: cfg.subject});
+        if (!j.ok) throw new Error(j.error || "반례 찾기를 시작하지 못했습니다. 다시 눌러 주세요.");
+        pollJob(j.job_id, () => { tool.disabled = false; });
+      } catch (e) {                      // 시작하지 못하면 버튼을 되살리고 이유를 보여 준다
+        const box = document.getElementById("error");
+        box.textContent = e instanceof TypeError ? "서버에 연결할 수 없습니다. 서버가 켜져 있는지 확인한 뒤 다시 눌러 주세요." : e.message;
+        box.hidden = false;
+        tool.disabled = false;
+      }
     });
   }
   const finish = async (gaveUp) => {

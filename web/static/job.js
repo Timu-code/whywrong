@@ -229,7 +229,7 @@ function pollJob(jobId, onDone) {
       document.getElementById("progress").hidden = true;
       const e = document.getElementById("error");
       e.hidden = false;
-      e.textContent = j.message.startsWith("컴파일") || j.message.startsWith("Java는") ? j.message
+      e.textContent = j.message.startsWith("컴파일") || j.message.startsWith("문법 오류") || j.message.startsWith("Java는") ? j.message
         : "반례를 찾지 못하고 멈췄습니다: " + j.message;
       if (onDone) onDone(null);
     } else {
