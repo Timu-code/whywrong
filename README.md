@@ -22,9 +22,9 @@ AI(로컬 LLM)는 입력 후보와 원인 설명만 낸다.
 
 ## 시연 영상
 
-틀린 코드를 붙여 넣고 반례를 찾는 과정 (1분 39초, 소리 없음, AI를 기다리는 시간은 잘라 1.25배로 재생). 그림을 누르면 영상이 열린다.
+틀린 코드를 붙여 넣고 반례를 찾는 과정
 
-[![시연 영상: 틀린 코드를 붙여 넣고 찾는 방법과 AI 모델을 고르는 화면](docs/screenshots/demo_thumb.png)](docs/demo.mp4)
+https://github.com/user-attachments/assets/2a562511-a58c-42fe-bce1-bab8372e3f1d
 
 ## 가장 빨리 써 보기
 
