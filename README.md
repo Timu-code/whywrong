@@ -223,7 +223,7 @@ problems/   문제 패키지 10개 (+ 예시 P00)
 prompts/    AI 프롬프트
 configs/    실험 설정
 results/    실험 결과
-docs/       구조 그림, 화면 캡처, 시연 영상, 형식 문서, 문제 추가 가이드
+docs/       구조 그림, 화면 캡처, 형식 문서, 문제 추가 가이드
 tests/      테스트
 logs/       AI 호출 기록 (저장소에 올리지 않음)
 run.bat, run.sh   웹 실행 파일 (Windows / macOS·Linux)
