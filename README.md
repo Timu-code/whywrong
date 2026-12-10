@@ -126,7 +126,7 @@ python -m src.pipeline --problem P01 --code problems/P01_boj2559_window/bugs/rep
 | **② 어떤 버그에서 차이가 나나?**     | 무작위로는 드물게만 틀리는 버그 11개<br>무작위 0% → AI + 무작위 24%<br>→ [`rq2_by_difficulty.csv`](results/main/rq2_by_difficulty.csv)                                                    |
 | **③ 모델을 키우면?**                 | 규칙 위반 입력 41%(3B) → 16%(7B), AI 시간은 2.6배<br>→ [`rq3_model_size.csv`](results/main/rq3_model_size.csv)                                                                            |
 | **④ AI의 원인 설명은 맞나?**         | 틀린 줄은 50% 적중, 설명이 원인을 맞힌 것은 30개 중 7개<br>→ [`diag_review_qwen2.5-coder_3b.csv`](results/diag_review_qwen2.5-coder_3b.csv)                                               |
-| **⑤ 사람에게 도움이 되나?**          | 예비 관찰(개발자 1명, 과제 8개): 도구 없이 4개 모두 포기, 도구로 4개 모두 답<br>반례를 직접 읽은 답은 맞고, 틀린 AI 설명을 따른 답은 틀렸다<br>→ [`user_study.md`](results/user_study.md) |
+| **⑤ 사람에게 도움이 되나?**          | 예비 관찰(실험자 1명, 과제 8개): 도구 없이 4개 모두 포기, 도구로 4개 모두 답<br>반례를 직접 읽은 답은 맞고, 틀린 AI 설명을 따른 답은 틀렸다<br>→ [`user_study.md`](results/user_study.md) |
 
 그래프는 `results/main/`과 `results/extra/`에 있다.
 
