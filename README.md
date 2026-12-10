@@ -2,11 +2,11 @@
 
 # WhyWrong
 
-[![CI](https://github.com/Timu-code/whywrong/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/whywrong/actions/workflows/ci.yml)
+[![CI](https://github.com/Timu-code/whywrong/actions/workflows/ci.yml/badge.svg)](https://github.com/Timu-code/whywrong/actions/workflows/ci.yml) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **알고리즘 과제의 틀린 코드에서, 실행으로 검증된 가장 작은 반례와 틀린 이유를 찾아 주는 도구 (반례 탐정)**
 
-[가장 빨리 써 보기](#가장-빨리-써-보기) · [사용법](#사용법) · [주요 결과](#주요-결과) · [만든 방법](#만든-방법) · [재현](#실험-돌리기와-재현) · [폴더 구성](#폴더-구성)
+[시연 영상](#시연-영상) · [가장 빨리 써 보기](#가장-빨리-써-보기) · [사용법](#사용법) · [주요 결과](#주요-결과) · [만든 방법](#만든-방법) · [재현](#실험-돌리기와-재현) · [폴더 구성](#폴더-구성)
 
 ![결과 화면: 반례 입력, 기대 출력과 실제 출력, AI 추정 원인](docs/screenshots/4_result_ai.png)
 
@@ -19,6 +19,12 @@ AI(로컬 LLM)는 입력 후보와 원인 설명만 낸다.
 - **인터넷 없이:** AI는 [Ollama](https://ollama.com)로 내 PC에서 돌린다. 설치한 모델은 무엇이든 고를 수 있다(실험은 qwen2.5-coder). Ollama가 없어도 무작위·경계값 방법에서 AI 모델을 `AI 쓰지 않음`으로 고르면 동작한다.
 - **재현 가능:** `python tools/reproduce.py` 한 줄로 원자료에서 결과 표·그래프를 다시 만든다.
 - **범위:** 백준 문제 10개, 틀린 코드 132개. 웹 제출은 Python·C·C++·Java·JavaScript·TypeScript
+
+## 시연 영상
+
+틀린 코드를 붙여 넣고 반례를 찾는 과정 (1분 39초, 소리 없음, AI를 기다리는 시간은 잘라 1.25배로 재생). 그림을 누르면 영상이 열린다.
+
+[![시연 영상: 틀린 코드를 붙여 넣고 찾는 방법과 AI 모델을 고르는 화면](docs/screenshots/demo_thumb.png)](docs/demo.mp4)
 
 ## 가장 빨리 써 보기
 
@@ -34,7 +40,11 @@ AI(로컬 LLM)는 입력 후보와 원인 설명만 낸다.
 2. 찾는 방법을 고른다. **AI 없이 바로:** 무작위·경계값을 고르고 AI 모델은 `AI 쓰지 않음`(반례와, 실행으로 확정되는 원인만). **AI까지:** Ollama를 설치하고 `ollama pull qwen2.5-coder:3b`(약 2GB)를 받으면 AI 방법과 원인 설명이 켜진다.
 3. 반례(입력, 기대 출력, 실제 출력)와 원인을 본다.
 
-> **주의:** 제출한 코드는 내 PC에서 그대로 실행된다. 서버는 내 PC(`127.0.0.1`)에서만 열리며, 다른 사람이 접속할 수 있게 공개하지 않는다.
+> **주의:** 붙여 넣은 코드는 격리 없이 내 PC에서 그대로 실행된다(파일 읽기·쓰기, 네트워크 접근 모두 가능). 그래서
+> - 서버는 내 PC(`127.0.0.1`)에서만 열린다. 주소를 바꿔 다른 사람이 접속할 수 있게 열거나 공개 서버에 올리지 않는다.
+> - 남에게 받은 코드는 무엇을 하는지 먼저 읽어 본 뒤에 넣는다.
+>
+> 여러 사람이 쓰는 서비스로 만들려면 코드 실행을 컨테이너 같은 격리 환경으로 옮기는 일이 먼저다.
 
 ## 직접 설치하기
 
@@ -213,14 +223,15 @@ problems/   문제 패키지 10개 (+ 예시 P00)
 prompts/    AI 프롬프트
 configs/    실험 설정
 results/    실험 결과
-docs/       구조 그림, 화면 캡처, 형식 문서, 문제 추가 가이드
+docs/       구조 그림, 화면 캡처, 시연 영상, 형식 문서, 문제 추가 가이드
 tests/      테스트
 logs/       AI 호출 기록 (저장소에 올리지 않음)
 run.bat, run.sh   웹 실행 파일 (Windows / macOS·Linux)
 ```
 
-## 출처
+## 출처와 라이선스
 
-- **문제:** [Baekjoon Online Judge](https://www.acmicpc.net). 문제 원문의 저작권은 원 출제자와 각 권리자에게 있다. `problem.md`는 입출력 조건만 직접 요약했고, 테스트 데이터는 `gen.py`로 만든다.
+- **코드:** [MIT](LICENSE)
+- **문제:** [Baekjoon Online Judge](https://www.acmicpc.net). 문제 원문의 저작권은 원 출제자와 각 권리자에게 있으며, MIT 라이선스는 이 부분에 적용되지 않는다. `problem.md`는 입출력 조건만 직접 요약했고, 테스트 데이터는 `gen.py`로 만든다.
 - **AI 모델:** Qwen2.5-Coder (Alibaba Qwen), Ollama로 로컬 실행
 - **글꼴(`web/static/fonts/`):** Pretendard, SIL Open Font License 1.1
